@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+Declare Maester 3.0 as the minimum version; the pack is validated on 3.0.x.
+
 ## 0.1.0
 
 First public release.

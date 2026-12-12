@@ -42,7 +42,7 @@ jobs:
       - name: Install pinned PowerShell modules
         shell: pwsh
         run: |
-          Install-PSResource -Name Maester -Version '3.1.0-preview21' -Prerelease -TrustRepository -Quiet
+          Install-PSResource -Name Maester -Version '3.0.0' -TrustRepository -Quiet
           Install-PSResource -Name Pester -Version '6.3.0' -TrustRepository -Quiet
           Install-PSResource -Name PSScriptAnalyzer -Version '1.25.0' -TrustRepository -Quiet
 
