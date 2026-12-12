@@ -1,0 +1,75 @@
+# Checks the pack on every push and pull request: framework generation, the pack's contract and unit
+# tests (which include Test-MtPack), PSScriptAnalyzer, and every test run once offline through the engine.
+name: Check pack
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-tooling:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+
+      - name: Lint and test the framework generator
+        run: |
+          uv run --frozen ruff check build
+          uv run --frozen ruff format --check build
+          uv run --frozen pytest
+
+      - name: Framework files match the mapping
+        run: |
+          uv run --frozen python build/generate_frameworks.py
+          git diff --exit-code -- pack/tests/frameworks
+
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned PowerShell modules
+        shell: pwsh
+        run: |
+          Install-PSResource -Name Maester -Version '3.1.0-preview21' -Prerelease -TrustRepository -Quiet
+          Install-PSResource -Name Pester -Version '6.3.0' -TrustRepository -Quiet
+          Install-PSResource -Name PSScriptAnalyzer -Version '1.25.0' -TrustRepository -Quiet
+
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          $findings = @(Invoke-ScriptAnalyzer -Path ./pack -Recurse -Settings ./PSScriptAnalyzerSettings.psd1)
+          $findings | Format-Table RuleName, ScriptName, Line, Message -AutoSize | Out-String -Width 200
+          if ($findings) { throw "PSScriptAnalyzer reported $($findings.Count) finding(s)." }
+
+      - name: Contract and unit tests
+        shell: pwsh
+        run: |
+          Import-Module Pester -RequiredVersion 6.3.0
+          $config = New-PesterConfiguration
+          $config.Run.Path = './tests'
+          $config.Run.PassThru = $true
+          $config.Output.Verbosity = 'Detailed'
+          $result = Invoke-Pester -Configuration $config
+          if ($result.TotalCount -eq 0) { throw 'Pester discovered no tests.' }
+          if ($result.FailedCount -gt 0) { throw "$($result.FailedCount) test(s) failed." }
+
+      - name: Every test runs through the engine
+        shell: pwsh
+        run: |
+          Import-Module Maester
+          $rows = @(Invoke-MtTest -Path ./pack)
+          $rows | Format-Table Id, Result, ReasonCode -AutoSize | Out-String -Width 200
+          $broken = @($rows | Where-Object ReasonCode -In 'InvalidMetadata', 'InvalidReturn', 'InvalidConfiguration', 'InvalidInstanceId', 'InstanceSourceFailed', 'DuplicateId')
+          if ($broken) { throw "The engine could not run: $($broken.Id -join ', ')" }

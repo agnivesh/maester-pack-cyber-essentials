@@ -1,0 +1,13 @@
+{
+  "Id": "CE",
+  "Name": "Cyber Essentials for Microsoft 365",
+  "Source": "Custom",
+  "Tags": ["CyberEssentials"],
+  "HelpUrlTemplate": "https://github.com/agnivesh/maester-pack-cyber-essentials/blob/main/pack/tests/Test.{Id}.md",
+  "RequiresMaester": "3.1",
+  "NoResultReason": "The check returned no result.",
+  "Frameworks": [
+    { "Key": "ncsc-cyber-essentials", "Version": "3.3" },
+    { "Key": "ncsc-cyber-essentials-plus", "Version": "3.2" }
+  ]
+}

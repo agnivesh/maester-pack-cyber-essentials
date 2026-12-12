@@ -1,0 +1,38 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen ruff check build
+        language: system
+        pass_filenames: false
+        files: ^build/
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format --check build
+        language: system
+        pass_filenames: false
+        files: ^build/
+      - id: frameworks-current
+        name: framework files match the mapping
+        entry: bash -c 'uv run --frozen python build/generate_frameworks.py && git diff --exit-code -- pack/tests/frameworks'
+        language: system
+        pass_filenames: false
+        files: ^(build/|pack/tests/frameworks/)
+      - id: psscriptanalyzer
+        name: PSScriptAnalyzer
+        entry: pwsh -NoProfile -Command '$f = @(Invoke-ScriptAnalyzer -Path ./pack -Recurse -Settings ./PSScriptAnalyzerSettings.psd1); $f | Format-Table -AutoSize | Out-String -Width 200; if ($f) { exit 1 }'
+        language: system
+        pass_filenames: false
+        files: \.ps1$
+      - id: actionlint
+        name: actionlint
+        entry: actionlint
+        language: system
+        files: ^\.github/workflows/
+      - id: zizmor
+        name: zizmor
+        entry: zizmor --offline .github/
+        language: system
+        pass_filenames: false
+        files: ^\.github/

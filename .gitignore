@@ -1,0 +1,9 @@
+# Local Maester runs: configs and reports can hold tenant data.
+maester-config.json
+test-results/
+*.html
+!pack/**/*.html
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

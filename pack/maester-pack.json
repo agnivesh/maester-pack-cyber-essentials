@@ -1,0 +1,109 @@
+{
+  "$schema": "https://maester.dev/schemas/maester-pack-1.0.json",
+  "Id": "agnivesh.cyber-essentials",
+  "Guid": "c482229d-bd7b-4aa7-95fe-2e4b6889c90f",
+  "Name": "Cyber Essentials for Microsoft 365",
+  "Description": "Checks a Microsoft 365 tenant against the parts of UK Cyber Essentials (requirements v3.3 and NCSC assessment questions) and Cyber Essentials Plus (v3.2) that can be evidenced from the tenant. Shows readiness, not certification.",
+  "Version": "0.1.0",
+  "Publisher": "agnivesh",
+  "License": "MIT",
+  "Homepage": "https://github.com/agnivesh/maester-pack-cyber-essentials",
+  "Support": "https://github.com/agnivesh/maester-pack-cyber-essentials/issues",
+  "SecurityContact": "https://github.com/agnivesh/maester-pack-cyber-essentials/security/advisories/new",
+  "RequiresMaester": ">=3.1",
+  "Code": "CE",
+  "Suites": [
+    "tests"
+  ],
+  "Helpers": [
+    "helpers"
+  ],
+  "Guide": "maester-pack.guide.json",
+  "Banner": "assets/banner.png",
+  "Uses": {
+    "Services": [
+      "Graph",
+      "ExchangeOnline",
+      "SharePointOnline"
+    ],
+    "GraphScopes": [
+      "AuditLog.Read.All",
+      "DeviceManagementConfiguration.Read.All",
+      "DeviceManagementManagedDevices.Read.All",
+      "Directory.Read.All",
+      "Policy.Read.All",
+      "Reports.Read.All",
+      "RoleManagement.Read.Directory",
+      "ThreatHunting.Read.All",
+      "UserAuthenticationMethod.Read.All"
+    ],
+    "TenantWrites": [],
+    "Network": [],
+    "Modules": []
+  },
+  "Categories": [
+    "Microsoft 365",
+    "Compliance",
+    "Cyber Essentials",
+    "UK"
+  ],
+  "Report": {
+    "Logo": "microsoft",
+    "Navigation": [
+      {
+        "Title": "Overview",
+        "View": "pack"
+      },
+      {
+        "Section": "Checks",
+        "Items": [
+          {
+            "Title": "All checks",
+            "Id": "checks",
+            "View": "tests"
+          },
+          {
+            "Title": "Not met",
+            "Id": "not-met",
+            "View": "tests",
+            "Result": "Failed"
+          },
+          {
+            "Title": "Not evaluated",
+            "Id": "not-evaluated",
+            "View": "tests",
+            "Result": "Skipped"
+          }
+        ]
+      },
+      {
+        "Section": "Set up",
+        "Items": [
+          {
+            "Title": "Get started",
+            "Id": "start",
+            "View": "guide",
+            "Page": "start"
+          },
+          {
+            "Title": "Connect",
+            "Id": "connect",
+            "View": "guide",
+            "Page": "connect"
+          },
+          {
+            "Title": "Run",
+            "Id": "run",
+            "View": "guide",
+            "Page": "run"
+          }
+        ]
+      },
+      {
+        "Title": "About this pack",
+        "Id": "about",
+        "View": "about"
+      }
+    ]
+  }
+}

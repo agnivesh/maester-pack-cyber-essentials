@@ -1,0 +1,54 @@
+{
+  "$schema": "https://maester.dev/schemas/maester-pack-guide-1.0.json",
+  "Summary": "Checks the Microsoft 365 controls behind UK Cyber Essentials v3.3 and Cyber Essentials Plus v3.2, mapped to the NCSC assessment questions and CE+ sub-tests. Shows readiness only; your assessor decides the final result.",
+  "Prerequisites": [
+    {
+      "Text": "Maester 3.1 or later."
+    },
+    {
+      "Text": "A read-only account or app registration: Global Reader covers the Microsoft Graph, Exchange Online, and SharePoint Online reads."
+    },
+    {
+      "Text": "Microsoft 365 Business Premium, E3, or E5 for the Intune, Defender, and Conditional Access checks. Any check the tenant is not licensed for is skipped."
+    }
+  ],
+  "Connect": {
+    "Steps": [
+      {
+        "Text": "Connect Microsoft Graph and Exchange Online",
+        "Command": "Connect-Maester -Service Graph, ExchangeOnline"
+      },
+      {
+        "Text": "Optional, for MP.CE.6014 only: add SharePoint Online with a PnP app registration",
+        "Command": "Connect-Maester -Service Graph, ExchangeOnline, SharePointOnline -SharePointClientId '<Client ID>'"
+      }
+    ]
+  },
+  "Run": {
+    "Commands": [
+      {
+        "Text": "Run only this pack. Use -OutputMode Stream to avoid a Maester 3.1 dashboard freeze when checks invoke built-in tests; the HTML report is identical",
+        "Command": "Invoke-Maester -Pack CE -SkipBuiltIn -OutputMode Stream"
+      },
+      {
+        "Text": "Run only the checks that prepare for Cyber Essentials Plus",
+        "Command": "Invoke-Maester -Pack CE -SkipBuiltIn -OutputMode Stream -Tag CE+"
+      },
+      {
+        "Text": "Run only the automatic-fail questions",
+        "Command": "Invoke-Maester -Pack CE -SkipBuiltIn -OutputMode Stream -Tag AutoFail"
+      }
+    ]
+  },
+  "AppOnly": {
+    "Supported": true,
+    "Methods": {
+      "Certificate": true,
+      "ClientSecret": true
+    },
+    "Text": "Grant the app the Graph application permissions listed for this pack and the Exchange Online View-Only Configuration role."
+  },
+  "Support": {
+    "Pack": "https://github.com/agnivesh/maester-pack-cyber-essentials/issues"
+  }
+}

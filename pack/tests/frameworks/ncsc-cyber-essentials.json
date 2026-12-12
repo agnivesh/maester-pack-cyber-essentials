@@ -1,0 +1,701 @@
+{
+  "Framework": "ncsc-cyber-essentials",
+  "Name": "Cyber Essentials",
+  "Version": "3.3",
+  "Url": "https://www.ncsc.gov.uk/cyberessentials/resources",
+  "Note": "Requirements are the NCSC Cyber Essentials assessment questions for requirements v3.3, by ID only. Section is the question's part of the set. AutoFail marks questions where a 'No' fails the assessment. Coverage is how far a Microsoft 365 tenant can evidence the question: Enforced, Evidenced, Partial or Outside. Related names the CE+ sub-tests that verify the question. The question set is published for the NCSC by its Cyber Essentials Delivery Partner, IASME.",
+  "Requirements": [
+    {
+      "Id": "A1.1",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.2",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.3",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.4",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.5",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.5.1",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.6",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.6.1",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.7",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.8",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.9",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.10",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.10.1",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.10.2",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.10.3",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.10.4",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.10.5",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.11",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.12",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.13",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.14",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.15",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A1.16",
+      "Section": "A1 Organisation and application",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A2.1",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A2.2",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A2.2.1",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A2.2.2",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A2.3",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A2.3.1",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A2.3.2",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A2.4",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A2.4.1",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A2.4.2",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A2.5",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A2.5.1",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A2.6",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A2.6.1",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A2.7",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A2.8",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A2.9",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A2.10",
+      "Section": "A2 Scope",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A3.1",
+      "Section": "A3 Eligibility",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A3.2",
+      "Section": "A3 Eligibility",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A3.3",
+      "Section": "A3 Eligibility",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A4.1",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Outside",
+      "Related": [
+        "ncsc-cyber-essentials-plus:1.1"
+      ]
+    },
+    {
+      "Id": "A4.1.1",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A4.1.2",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A4.2",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A4.2.1",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A4.3",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A4.4",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A4.5",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Outside",
+      "Related": [
+        "ncsc-cyber-essentials-plus:1.1"
+      ]
+    },
+    {
+      "Id": "A4.6",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A4.7",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:1.1"
+      ]
+    },
+    {
+      "Id": "A4.8",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A4.9",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A4.10",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A4.11",
+      "Section": "A4 Firewalls",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A5.1",
+      "Section": "A5 Secure configuration",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A5.2",
+      "Section": "A5 Secure configuration",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A5.3",
+      "Section": "A5 Secure configuration",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A5.4",
+      "Section": "A5 Secure configuration",
+      "AutoFail": false,
+      "Coverage": "Enforced"
+    },
+    {
+      "Id": "A5.5",
+      "Section": "A5 Secure configuration",
+      "AutoFail": false,
+      "Coverage": "Enforced"
+    },
+    {
+      "Id": "A5.6",
+      "Section": "A5 Secure configuration",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A5.7",
+      "Section": "A5 Secure configuration",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A5.8",
+      "Section": "A5 Secure configuration",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A5.9",
+      "Section": "A5 Secure configuration",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A5.10",
+      "Section": "A5 Secure configuration",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A6.1",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:2.1"
+      ]
+    },
+    {
+      "Id": "A6.2",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A6.2.1",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A6.2.2",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A6.2.3",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A6.2.4",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A6.3",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A6.3.1",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A6.4",
+      "Section": "A6 Security update management",
+      "AutoFail": true,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:2.1"
+      ]
+    },
+    {
+      "Id": "A6.4.1",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A6.4.2",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A6.5",
+      "Section": "A6 Security update management",
+      "AutoFail": true,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:2.1"
+      ]
+    },
+    {
+      "Id": "A6.5.1",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A6.5.2",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A6.6",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A6.7",
+      "Section": "A6 Security update management",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A7.1",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A7.2",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A7.3",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A7.4",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:5.1"
+      ]
+    },
+    {
+      "Id": "A7.5",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A7.6",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:5.1"
+      ]
+    },
+    {
+      "Id": "A7.7",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Outside"
+    },
+    {
+      "Id": "A7.8",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Enforced",
+      "Related": [
+        "ncsc-cyber-essentials-plus:5.1"
+      ]
+    },
+    {
+      "Id": "A7.9",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A7.10",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Enforced"
+    },
+    {
+      "Id": "A7.11",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Enforced"
+    },
+    {
+      "Id": "A7.12",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A7.13",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A7.14",
+      "Section": "A7 User access control",
+      "AutoFail": false,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:4.1"
+      ]
+    },
+    {
+      "Id": "A7.15",
+      "Section": "A7 User access control",
+      "AutoFail": true,
+      "Coverage": "Partial"
+    },
+    {
+      "Id": "A7.16",
+      "Section": "A7 User access control",
+      "AutoFail": true,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:4.1"
+      ]
+    },
+    {
+      "Id": "A7.17",
+      "Section": "A7 User access control",
+      "AutoFail": true,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:4.1"
+      ]
+    },
+    {
+      "Id": "A8.1",
+      "Section": "A8 Malware protection",
+      "AutoFail": false,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:3.1",
+        "ncsc-cyber-essentials-plus:3.1.1",
+        "ncsc-cyber-essentials-plus:3.1.3",
+        "ncsc-cyber-essentials-plus:3.2"
+      ]
+    },
+    {
+      "Id": "A8.2",
+      "Section": "A8 Malware protection",
+      "AutoFail": false,
+      "Coverage": "Enforced",
+      "Related": [
+        "ncsc-cyber-essentials-plus:3.1",
+        "ncsc-cyber-essentials-plus:3.1.1",
+        "ncsc-cyber-essentials-plus:3.1.3"
+      ]
+    },
+    {
+      "Id": "A8.3",
+      "Section": "A8 Malware protection",
+      "AutoFail": false,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:3.1.2"
+      ]
+    },
+    {
+      "Id": "A8.4",
+      "Section": "A8 Malware protection",
+      "AutoFail": false,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:3.2"
+      ]
+    },
+    {
+      "Id": "A8.5",
+      "Section": "A8 Malware protection",
+      "AutoFail": false,
+      "Coverage": "Partial",
+      "Related": [
+        "ncsc-cyber-essentials-plus:3.2"
+      ]
+    }
+  ]
+}
