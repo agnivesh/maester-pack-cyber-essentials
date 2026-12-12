@@ -36,7 +36,7 @@ not ship.
 
 To add or change a test, read [`CONTRIBUTING.md`](CONTRIBUTING.md) first.
 
-Requires PowerShell 7, Maester 3.1.0-preview21, Pester 6.3.0, PSScriptAnalyzer 1.25.0 and `uv`.
+Requires PowerShell 7, Maester 3.0.0, Pester 6.3.0, PSScriptAnalyzer 1.25.0 and `uv`.
 
 ```bash
 prek install                       # pre-commit hooks

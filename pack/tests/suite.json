@@ -4,7 +4,7 @@
   "Source": "Custom",
   "Tags": ["CyberEssentials"],
   "HelpUrlTemplate": "https://github.com/agnivesh/maester-pack-cyber-essentials/blob/main/pack/tests/Test.{Id}.md",
-  "RequiresMaester": "3.1",
+  "RequiresMaester": "3.0",
   "NoResultReason": "The check returned no result.",
   "Frameworks": [
     { "Key": "ncsc-cyber-essentials", "Version": "3.3" },

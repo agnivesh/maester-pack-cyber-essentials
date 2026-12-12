@@ -3,7 +3,7 @@
   "Summary": "Checks the Microsoft 365 controls behind UK Cyber Essentials v3.3 and Cyber Essentials Plus v3.2, mapped to the NCSC assessment questions and CE+ sub-tests. Shows readiness only; your assessor decides the final result.",
   "Prerequisites": [
     {
-      "Text": "Maester 3.1 or later."
+      "Text": "Maester 3.0 or later."
     },
     {
       "Text": "A read-only account or app registration: Global Reader covers the Microsoft Graph, Exchange Online, and SharePoint Online reads."

@@ -149,7 +149,7 @@ Commit the regenerated files with your change.
 
 ## Before you open a pull request
 
-You need PowerShell 7, Maester 3.1.0-preview21, Pester 6.3.0, PSScriptAnalyzer 1.25.0, `uv` and
+You need PowerShell 7, Maester 3.0.0, Pester 6.3.0, PSScriptAnalyzer 1.25.0, `uv` and
 [`prek`](https://github.com/j178/prek). Run `prek install` once to set up the pre-commit hooks.
 
 From the repository root, run these and fix everything until all are clean:
