@@ -1,5 +1,5 @@
 # Checks the pack on every push and pull request: framework generation, the pack's contract and unit
-# tests (which include Test-MtPack), PSScriptAnalyzer, and every test run once offline through the engine.
+# tests, Test-MtPack, PSScriptAnalyzer, and every test run once offline through the engine.
 name: Check pack
 
 on:
@@ -45,6 +45,19 @@ jobs:
           Install-PSResource -Name Maester -Version '3.0.0' -TrustRepository -Quiet
           Install-PSResource -Name Pester -Version '6.3.0' -TrustRepository -Quiet
           Install-PSResource -Name PSScriptAnalyzer -Version '1.25.0' -TrustRepository -Quiet
+
+      - name: Test-MtPack
+        shell: pwsh
+        run: |
+          Import-Module Maester
+          $check = Test-MtPack ./pack
+          "Pack $($check.Id) $($check.Version): risk $($check.Risk), $(@($check.TestIds).Count) tests"
+          $check.Findings | Format-Table -AutoSize | Out-String -Width 200
+          $problems = @($check.Errors) + @($check.Warnings) | Where-Object { $_ }
+          $problems | ForEach-Object { "::error::$_" }
+          if (-not $check.IsValid) { throw 'Test-MtPack reports the pack as invalid.' }
+          if ($check.Risk -ne 'Low') { throw "Test-MtPack risk is $($check.Risk); the pack must stay Low." }
+          if ($problems) { throw "Test-MtPack reported $($problems.Count) error(s) or warning(s)." }
 
       - name: PSScriptAnalyzer
         shell: pwsh

@@ -35,9 +35,10 @@ BeforeAll {
 }
 
 Describe 'The pack' {
-    It 'passes Test-MtPack with Low risk' {
+    It 'passes Test-MtPack with Low risk and no warnings' {
         $check = Test-MtPack $packRoot
         $check.Errors | Should -BeNullOrEmpty
+        $check.Warnings | Should -BeNullOrEmpty
         $check.IsValid | Should -BeTrue
         $check.Risk | Should -Be 'Low'
     }
