@@ -128,12 +128,12 @@ Describe 'MP.CE.3006 Windows AutoPlay and AutoRun' {
         Test-CeWindowsAutoPlayOff | Should -BeFalse
     }
 
-    It 'fails when Windows policies exist but none configures AutoPlay' {
+    It 'marks Investigate when Windows policies exist but none configures AutoPlay' {
         $other = [pscustomobject]@{ settingDefinitionId = 'device_vendor_msft_policy_config_other'; simpleSettingValue = [pscustomobject]@{ value = 1 } }
         Set-GraphPolicy -Catalog @(New-CatalogPolicy -Name 'Other' -Instances @($other))
 
         Test-CeWindowsAutoPlayOff | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'None of the 1 Windows configuration policies' }
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match 'None of the 1 Intune settings catalog Windows policies' }
     }
 
     It 'marks the result Investigate, never passed, when there is no Windows policy' {

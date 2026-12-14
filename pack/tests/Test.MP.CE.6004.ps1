@@ -22,7 +22,7 @@ function Test-CeAppControlEnforced {
         Control            = ('ncsc-cyber-essentials:A8.4', 'ncsc-cyber-essentials:A8.5'),
         Service            = 'Graph',
         License            = 'INTUNE_A',
-        Permission         = 'Graph:Scope:DeviceManagementManagedDevices.Read.All',
+        Permission         = ('Graph:Scope:DeviceManagementConfiguration.Read.All', 'Graph:Scope:DeviceManagementManagedDevices.Read.All'),
         Tag                = ('CE', 'CE+')
     )]
     [CmdletBinding()]

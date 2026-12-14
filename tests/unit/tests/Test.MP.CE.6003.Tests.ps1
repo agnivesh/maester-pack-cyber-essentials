@@ -38,6 +38,22 @@ Describe 'MP.CE.6003 network protection in block mode' {
         Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match '\| Baseline \| Block \| Web pilot \|' }
     }
 
+    It 'is Investigate when an All-devices Block policy excludes a group' {
+        Mock Invoke-MtGraphRequest {
+            @([pscustomobject]@{
+                    id          = 'p1'
+                    name        = 'Baseline'
+                    assignments = @(
+                        [pscustomobject]@{ target = [pscustomobject]@{ '@odata.type' = '#microsoft.graph.allDevicesAssignmentTarget' } }
+                        [pscustomobject]@{ target = [pscustomobject]@{ '@odata.type' = '#microsoft.graph.exclusionGroupAssignmentTarget'; groupId = '11111111-1111-1111-1111-111111111111' } }
+                    )
+                })
+        } -ParameterFilter { $RelativeUri -eq 'deviceManagement/configurationPolicies' }
+
+        Test-CeNetworkProtectionBlock | Should -BeFalse
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match 'excludes one or more groups' -and $Result -match 'All devices, excluding Web pilot' }
+    }
+
     It 'fails on audit mode, which does not block' {
         Mock Invoke-MtGraphRequest { @(New-NetworkProtectionSetting -Value '2') } -ParameterFilter { $RelativeUri -like '*/settings' }
 
@@ -45,10 +61,11 @@ Describe 'MP.CE.6003 network protection in block mode' {
         Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match '\| Baseline \| Audit \|' }
     }
 
-    It 'fails, and does not pass, when no policy sets network protection' {
+    It 'marks Investigate, and does not pass, when no policy sets network protection' {
         Mock Invoke-MtGraphRequest { @() } -ParameterFilter { $RelativeUri -like '*/settings' }
 
         Test-CeNetworkProtectionBlock | Should -BeFalse
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match 'None of the 1 assigned Intune Windows policies' }
     }
 
     It 'skips when Intune manages no Windows device' {

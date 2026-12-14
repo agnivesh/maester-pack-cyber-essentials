@@ -148,12 +148,12 @@ Describe 'MP.CE.3005 Windows failed unlock limit' {
         Test-CeWindowsFailedUnlockLimit | Should -BeFalse
     }
 
-    It 'fails when Windows policies exist but none limits failed attempts' {
+    It 'marks Investigate when Windows policies exist but none limits failed attempts' {
         Set-GraphPolicy -Catalog @(New-CatalogPolicy -Name 'Other' -Instances @(New-SimpleSetting 'device_vendor_msft_policy_config_other' 3)) `
             -Legacy @(New-LegacyPolicy -Failures $null)
 
         Test-CeWindowsFailedUnlockLimit | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'None of the 2 Windows configuration policies' }
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match 'None of the 2 Intune Windows configuration policies' }
     }
 
     It 'ignores legacy profiles for other platforms' {

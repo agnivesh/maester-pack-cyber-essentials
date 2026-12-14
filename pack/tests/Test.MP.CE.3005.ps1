@@ -79,7 +79,7 @@ function Test-CeWindowsFailedUnlockLimit {
 
     $found = @(Get-CeFailedUnlockSetting -Catalog $catalog -Legacy $legacy -SettingName $settingIds -MaximumFailedAttempts $MaximumFailedAttempts)
     if ($found.Count -eq 0) {
-        Add-MtTestResultDetail -Result "None of the $($catalog.Count + $legacy.Count) Windows configuration policies limits failed unlock attempts."
+        Add-MtTestResultDetail -Investigate -Result "None of the $($catalog.Count + $legacy.Count) Intune Windows configuration policies inspected configures a failed unlock limit. Confirm whether Group Policy, Windows 11's default local account lockout policy, or Entra smart lockout covers your devices."
         return $false
     }
 

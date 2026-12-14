@@ -73,7 +73,7 @@ function Test-CeWindowsAutoPlayOff {
 
     $rows = @($policies | ForEach-Object { Get-CeAutoPlayRow -Policy $_ -Required $required -Prefix $prefix })
     if ($rows.Count -eq 0) {
-        Add-MtTestResultDetail -Result "None of the $($policies.Count) Windows configuration policies configures AutoPlay or AutoRun."
+        Add-MtTestResultDetail -Investigate -Result "None of the $($policies.Count) Intune settings catalog Windows policies configures AutoPlay or AutoRun. Confirm whether Intune Administrative Templates, Group Policy, or another management tool turns them off."
         return $false
     }
 

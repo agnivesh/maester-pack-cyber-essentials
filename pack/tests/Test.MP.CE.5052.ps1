@@ -29,6 +29,7 @@ function Test-CeStaleAdministrator {
     [OutputType([bool])]
     param()
 
-    $reason = 'MT.1029 passes when the Privileged Identity Management alert for stale privileged accounts is not active, which is also the case when the alert is turned off, and it does not review who should hold administrator access. Confirm the alert is enabled under PIM alert settings, and record the latest review of administrator role holders.'
-    return Invoke-CeBuiltInCheck -TestId 'MT.1029' -PassedMeansInvestigate $reason
+    $passReason = 'MT.1029 passes when the Privileged Identity Management alert for stale privileged accounts is not active, which is also the case when the alert is turned off, and it does not review who should hold administrator access. Confirm the alert is enabled under PIM alert settings, and record the latest review of administrator role holders.'
+    $failReason = 'An active PIM stale-account alert flags potentially unused privileged accounts for review; confirm whether each flagged account still needs its administrative role or remove the assignment.'
+    return Invoke-CeBuiltInCheck -TestId 'MT.1029' -PassedMeansInvestigate $passReason -FailedMeansInvestigate $failReason
 }

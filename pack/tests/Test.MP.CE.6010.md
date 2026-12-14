@@ -1,9 +1,9 @@
 **Cyber Essentials:** A8.1 · **Cyber Essentials Plus:** sub-tests 3.1, 3.1.1, 3.1.3, 3.2
 
-Cyber Essentials requires every in-scope device to run malware protection. Devices onboarded to
-Microsoft Defender for Endpoint report their protection status to the Defender portal, giving you and
-the assessor visibility that protection is active and up to date. A device managed by Intune without
-Defender onboarding provides no such evidence.
+Cyber Essentials requires every in-scope device to run malware protection. This check verifies Defender
+for Endpoint onboarding status only; it does not confirm that anti-malware protection is active or up to
+date, which requires separate device-health evidence. A device managed by Intune without Defender
+onboarding provides no onboarding evidence in the Defender portal.
 
 **Investigate when:** a Windows or macOS device that checked in to Intune within `ActiveWithinDays` (30) is
 not reported as onboarded by Defender, or is not seen by Defender at all. If another anti-malware product

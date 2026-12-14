@@ -49,7 +49,7 @@ function Test-CeNetworkProtectionBlock {
             }
         })
     if ($rows.Count -eq 0) {
-        Add-MtTestResultDetail -Result "None of the $($assigned.Count) assigned Intune Windows policies sets network protection, so Microsoft Defender Antivirus leaves it off."
+        Add-MtTestResultDetail -Investigate -Result "None of the $($assigned.Count) assigned Intune Windows policies sets Defender network protection. Confirm whether another A8.3 control (such as SmartScreen, a third-party endpoint web filter, or a secure web gateway) blocks malicious websites instead."
         return $false
     }
 
@@ -58,7 +58,8 @@ function Test-CeNetworkProtectionBlock {
                 "| $(Get-MtSafeMarkdown -Text $_.PolicyName) | $(Get-MtSafeMarkdown -Text $_.Mode) | $($_.Assignment.Text) |"
             }) -join "`n")
     $weaker = @($rows | Where-Object Mode -NE 'Block')
-    $reach = Get-CeWidestReach -Scope @($rows | Where-Object Mode -EQ 'Block' | ForEach-Object { $_.Assignment })
+    $blocking = @($rows | Where-Object Mode -EQ 'Block')
+    $reach = Get-CeWidestReach -Scope @($blocking | ForEach-Object { $_.Assignment })
 
     if ($weaker.Count -gt 0 -or $reach -eq 'None') {
         $reason = if ($reach -eq 'None') { 'no assigned policy sets it to Block' } else { "$($weaker.Count) assigned policies set it to Audit or Off, which conflicts with Block" }
@@ -67,6 +68,11 @@ function Test-CeNetworkProtectionBlock {
     }
     if ($reach -eq 'Limited') {
         Add-MtTestResultDetail -Investigate -Result "Every assigned Intune Windows policy that sets network protection sets it to Block, but only policies assigned to groups do. Confirm the groups listed below cover every Windows device.`n`n$table"
+        return $false
+    }
+    $unexcludedAll = @($blocking | Where-Object { $_.Assignment.Reach -eq 'All' -and $_.Assignment.ExcludedGroupIds.Count -eq 0 })
+    if ($unexcludedAll.Count -eq 0) {
+        Add-MtTestResultDetail -Investigate -Result "Every All-devices or All-users policy that sets network protection to Block excludes one or more groups. Confirm the excluded devices are covered by another policy or out of scope.`n`n$table"
         return $false
     }
     Add-MtTestResultDetail -Result "Well done. A policy assigned to all devices or users sets network protection to Block, and no assigned policy sets a weaker mode.`n`n$table"

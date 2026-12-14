@@ -10,7 +10,7 @@ remediation instructions and the specific exports or screenshots to keep as asse
 > **Read-only and safe to run:** the pack never modifies your tenant (`Global Reader` is enough). Cyber
 > Essentials is vendor-agnostic, so this pack checks the Microsoft 365 controls commonly used to meet it and
 > reports `Investigate` (not `Failed`) where CE allows alternative tools (third-party AV/email gateways,
-> BYOD/MAM, GPO, or allow listing) or requires human judgement. It shows readiness rather than
+> BYOD/MAM, or allow listing) or requires human judgement. It shows readiness rather than
 > certification—your assessor decides the final result, and controls outside Microsoft 365 (such as boundary
 > firewalls, non-Microsoft cloud services, and internal processes) remain yours to evidence.
 
@@ -50,7 +50,7 @@ Invoke-Maester -Pack CE -SkipBuiltIn -OutputMode Stream
 
 - **Not met (`Failed`) vs. Needs review (`Investigate`):** `Failed` marks a likely Cyber Essentials or CE+
   gap; `Investigate` marks checks where human judgement, manual scope review, or an alternative tool (such as
-  third-party AV, a third-party email gateway, GPO, or BYOD/MAM) may satisfy the requirement.
+  third-party AV, a third-party email gateway, or BYOD/MAM) may satisfy the requirement.
 
 - **Frameworks > Cyber Essentials** lists every assessment question alongside its checks. Questions with no
   check cannot be evidenced from the tenant alone; each has a `Coverage` fact (Enforced, Evidenced, Partial

@@ -5,12 +5,13 @@ network protection prevents any application, not just web browsers, from reachin
 classifies as malicious. During Cyber Essentials Plus, the assessor attempts to download test malware
 in a browser. Only Block mode stops the connection; Audit mode only logs it.
 
-**Fails when:** no assigned Intune Windows policy sets network protection to block mode, or an assigned
-policy sets it to audit mode or off, which conflicts with block mode on devices that receive both.
+**Fails when:** an assigned Intune Windows policy explicitly sets network protection to audit mode or off,
+which conflicts with block mode on devices that receive both.
 
-**Investigate when:** the policies that set Block are assigned only to groups, not to **All devices** or
-**All users**. The result names the groups (and any excluded groups) so you can confirm they cover every
-Windows device.
+**Investigate when:** no assigned Intune Windows policy configures Defender network protection (confirm
+whether SmartScreen, a third-party web filter, or a secure web gateway covers A8.3), or when the policies
+that set Block are assigned only to groups or exclude one or more groups. The result names the groups and
+exclusions so you can confirm every Windows device is covered.
 
 This check reads every assigned Intune Windows configuration policy: endpoint security antivirus,
 settings catalog and security baseline policies. It replaces Maester's built-in test

@@ -5,9 +5,10 @@ unsigned applications. On macOS, Gatekeeper enforces this control: when restrict
 and identified developers, it blocks applications that are not signed and notarised by a known
 developer.
 
-**Investigate when:** no assigned Intune macOS compliance policy or settings catalog policy restricts
-Gatekeeper to the App Store, or to the App Store and identified developers. If endpoint anti-malware
-protects your macOS devices to meet A8.1 instead of allow listing, record that as evidence.
+**Investigate when:** an assigned Intune macOS policy restricts Gatekeeper (confirm it reaches every Mac in
+scope, as MT.1215 passes on a single assigned policy), or when no assigned policy restricts Gatekeeper to
+the App Store or identified developers (if endpoint anti-malware protects your macOS devices to meet A8.1
+instead of allow listing, record that as evidence).
 
 This check runs Maester's built-in test [MT.1215](https://maester.dev/docs/tests/MT.1215). It passes when
 at least one assigned policy restricts app sources; check that the policy reaches every Mac in scope.

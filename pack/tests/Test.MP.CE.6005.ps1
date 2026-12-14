@@ -22,7 +22,7 @@ function Test-CeMacGatekeeperRestriction {
         Control            = 'ncsc-cyber-essentials:A8.4',
         Service            = 'Graph',
         License            = 'INTUNE_A',
-        Permission         = 'Graph:Scope:DeviceManagementManagedDevices.Read.All',
+        Permission         = ('Graph:Scope:DeviceManagementConfiguration.Read.All', 'Graph:Scope:DeviceManagementManagedDevices.Read.All'),
         Tag                = ('CE', 'CE+')
     )]
     [CmdletBinding()]
@@ -35,6 +35,7 @@ function Test-CeMacGatekeeperRestriction {
         return
     }
 
+    $passReason = 'MT.1215 passes when any single assigned macOS policy restricts Gatekeeper; confirm the policy is assigned to every Mac in scope.'
     $failReason = 'Cyber Essentials A8.4 applies where application allow listing is used to meet A8.1. If endpoint anti-malware protects your macOS devices instead, record that as evidence.'
-    return Invoke-CeBuiltInCheck -TestId 'MT.1215' -FailedMeansInvestigate $failReason
+    return Invoke-CeBuiltInCheck -TestId 'MT.1215' -PassedMeansInvestigate $passReason -FailedMeansInvestigate $failReason
 }

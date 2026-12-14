@@ -27,5 +27,6 @@ function Test-CeSmartLockoutThreshold {
     [OutputType([bool])]
     param()
 
-    return Invoke-CeBuiltInCheck -TestId 'EIDSCA.PR06'
+    $failReason = 'Cyber Essentials A7.10 allows MFA (MP.CE.5001), throttling, or lockout after 10 or fewer failed attempts. If MFA is enforced for all users, a smart lockout threshold above 10 is not a Cyber Essentials failure on its own.'
+    return Invoke-CeBuiltInCheck -TestId 'EIDSCA.PR06' -FailedMeansInvestigate $failReason
 }

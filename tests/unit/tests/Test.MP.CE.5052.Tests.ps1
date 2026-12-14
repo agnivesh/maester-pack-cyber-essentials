@@ -40,11 +40,11 @@ Describe 'MP.CE.5052 no unused administrator' {
         }
     }
 
-    It 'fails when MT.1029 fails' {
+    It 'is Investigate when MT.1029 fails' {
         Mock Invoke-MtTest { New-Row -Result Failed }
 
         Test-CeStaleAdministrator | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -Exactly -ParameterFilter { -not $Investigate -and $Result -notmatch 'alert is enabled' }
+        Should -Invoke Add-MtTestResultDetail -Times 1 -Exactly -ParameterFilter { $Investigate -and $Result -match 'stale-account alert' }
     }
 
     It 'skips, and gives no verdict, when MT.1029 is skipped' {

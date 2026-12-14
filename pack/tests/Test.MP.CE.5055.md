@@ -5,7 +5,8 @@ throttling (no more than 10 guesses in 5 minutes), or account lockout after no m
 MFA (MP.CE.5001) satisfies A7.10 on its own; Entra ID smart lockout adds password-layer protection across
 cloud accounts by temporarily locking an account once failed sign-ins reach the threshold.
 
-**Fails when:** the smart lockout threshold is set above 10.
+**Investigate when:** the smart lockout threshold is set above 10. Because MFA (MP.CE.5001) satisfies A7.10
+on its own, a threshold above 10 is reported for review rather than as a Cyber Essentials failure.
 
 This check runs Maester's built-in test [EIDSCA.PR06](https://maester.dev/docs/tests/EIDSCA.PR06), whose
 fixed limit of 10 matches Cyber Essentials. When the threshold has never been changed the tenant uses

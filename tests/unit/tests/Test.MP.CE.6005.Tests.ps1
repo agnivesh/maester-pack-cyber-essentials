@@ -49,15 +49,15 @@ Describe 'MP.CE.6005 macOS Gatekeeper' {
         Should -Invoke Invoke-MtTest -Times 0
     }
 
-    It 'passes when MT.1215 passes and marks Investigate when MT.1215 fails' -ForEach @(
-        @{ Result = 'Passed'; Expected = $true; Investigated = $false }
-        @{ Result = 'Failed'; Expected = $false; Investigated = $true }
+    It 'marks Investigate on both pass and fail of MT.1215 when Intune manages macOS devices: <Result>' -ForEach @(
+        @{ Result = 'Passed'; Pattern = 'every Mac in scope' }
+        @{ Result = 'Failed'; Pattern = 'allow listing' }
     ) {
         $script:InnerResult = $Result
 
-        Test-CeMacGatekeeperRestriction | Should -Be $Expected
+        Test-CeMacGatekeeperRestriction | Should -BeFalse
         Should -Invoke Invoke-MtTest -Times 1 -ParameterFilter { $Id -eq 'MT.1215' }
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { [bool]$Investigate -eq $Investigated }
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match $Pattern }
     }
 
     It 'lets a failed Intune request end the test as an error' {

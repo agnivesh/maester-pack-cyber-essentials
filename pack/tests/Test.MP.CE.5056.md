@@ -1,8 +1,8 @@
 **Cyber Essentials:** A7.12
 
 Under Cyber Essentials, organisations should help users choose strong, unique passwords and avoid forcing
-regular password changes, which encourage weak, predictable choices. Passwords should be changed when
-compromise is suspected, not on a fixed schedule.
+regular password changes, which encourage weak, predictable choices. Having a process to change passwords
+when compromise is suspected is a separate requirement (A7.13) and is not checked here.
 
 **Fails when:** any verified domain whose sign-in Entra ID manages has a password expiry other than
 never. Federated domains follow the identity provider's policy and are not checked.
