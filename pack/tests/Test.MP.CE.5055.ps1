@@ -1,34 +1,32 @@
-function Test-CeStaleAdministrator {
+function Test-CeSmartLockoutThreshold {
     <#
     .SYNOPSIS
-    Checks that no unused account holds a privileged role.
+    Checks that Entra ID smart lockout locks an account after 10 or fewer failed sign-ins.
 
     .DESCRIPTION
-    Runs Maester's built-in test MT.1029, which reads the Privileged Identity Management alert for privileged
-    role holders who have not signed in recently. MT.1029 passes when the alert is not active, including
-    when it is turned off, and is not a review of who holds administrator access, so its pass is reported
-    as Investigate.
+    Runs Maester's built-in test EIDSCA.PR06, whose fixed limit of 10 failed attempts is the Cyber Essentials
+    limit.
     #>
     [MaesterTest(
         Id                 = 'MP.CE.5055',
-        Title              = 'No unused account holds a privileged role',
+        Title              = 'Accounts lock after 10 or fewer failed sign-in attempts',
         Product            = 'entra',
-        Feature            = 'privileged-identity-management',
-        Area               = 'privileged-access',
-        ResourceType       = 'User',
+        Feature            = 'password-protection',
+        Area               = 'authentication',
+        ResourceType       = 'Tenant',
         Severity           = 'High',
         UserImpact         = 'Low',
         ImplementationCost = 'Low',
-        Mitre              = ('T1078.004'),
-        Control            = 'ncsc-cyber-essentials:A7.9',
+        Mitre              = ('T1110'),
+        Control            = 'ncsc-cyber-essentials:A7.10',
         Service            = 'Graph',
-        License            = 'AAD_PREMIUM_P2',
+        License            = 'AAD_PREMIUM',
         Tag                = ('CE')
     )]
     [CmdletBinding()]
     [OutputType([bool])]
     param()
 
-    $reason = 'MT.1029 passes when the Privileged Identity Management alert for stale privileged accounts is not active, which is also the case when the alert is turned off, and it does not review who should hold administrator access. Confirm the alert is enabled under PIM alert settings, and record the latest review of administrator role holders.'
-    return Invoke-CeBuiltInCheck -TestId 'MT.1029' -PassedMeansInvestigate $reason
+    $failReason = 'Cyber Essentials A7.10 allows MFA (MP.CE.5001), throttling, or lockout after 10 or fewer failed attempts. If MFA is enforced for all users, a smart lockout threshold above 10 is not a Cyber Essentials failure on its own.'
+    return Invoke-CeBuiltInCheck -TestId 'EIDSCA.PR06' -FailedMeansInvestigate $failReason
 }

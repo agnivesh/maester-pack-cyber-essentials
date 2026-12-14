@@ -5,8 +5,10 @@ controls. Intune evaluates each device against its assigned compliance policies.
 no compliance policy assigned is marked as compliant, allowing it to satisfy a Conditional Access policy
 that requires a compliant device (MP.CE.1003) without actually being checked.
 
-**Fails when:** the Intune compliance policy setting **Mark devices with no compliance policy assigned as**
-is set to **Compliant**.
+**Investigate when:** the Intune compliance policy setting **Mark devices with no compliance policy assigned as**
+is set to **Compliant**. Cyber Essentials does not mandate this Intune setting directly, but if you rely on
+Conditional Access device compliance to enforce scope, confirm every managed device is targeted by a
+compliance policy.
 
 This check runs Maester's built-in test [MT.1054](https://maester.dev/docs/tests/MT.1054).
 

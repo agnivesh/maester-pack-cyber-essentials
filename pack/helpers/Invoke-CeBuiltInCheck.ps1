@@ -9,8 +9,9 @@ function Invoke-CeBuiltInCheck {
     result is carried over:
 
     - Passed and Failed return $true and $false, with the built-in test's result text. With
-      PassedMeansInvestigate, Passed is reported as Investigate instead; with FailedNote, Failed carries
-      the note after the built-in test's text.
+      PassedMeansInvestigate, Passed is reported as Investigate instead; with FailedMeansInvestigate, Failed
+      is reported as Investigate instead; with FailedNote, Failed carries the note after the built-in test's
+      text.
     - Investigate marks the calling test Investigate.
     - Skipped and NotRun skip the calling test with the built-in test's reason, so a check that did not
       run is never reported as met.
@@ -31,6 +32,11 @@ function Invoke-CeBuiltInCheck {
 
     .PARAMETER FailedNote
     Text added after the built-in test's text when it fails, such as evidence the check cannot read.
+
+    .PARAMETER FailedMeansInvestigate
+    For a check where Cyber Essentials allows another control or tool: when the built-in test fails, the
+    calling test is Investigate and returns $false, with this reason after the built-in test's text. Skipped
+    and NotRun results still skip cleanly.
 
     .PARAMETER NotPassedMeansInvestigate
     For a caller that already found partial evidence: when the built-in test does not pass, the calling
@@ -68,6 +74,10 @@ function Invoke-CeBuiltInCheck {
 
         [Parameter()]
         [ValidateNotNullOrEmpty()]
+        [string] $FailedMeansInvestigate,
+
+        [Parameter()]
+        [ValidateNotNullOrEmpty()]
         [string] $NotPassedMeansInvestigate,
 
         [Parameter()]
@@ -99,6 +109,7 @@ function Invoke-CeBuiltInCheck {
         SkipReason                = "The built-in test $TestId did not run ($($testRow.Result), $($testRow.ReasonCode)): $($testRow.ReasonDetail)"
         PassedMeansInvestigate    = $PassedMeansInvestigate
         FailedNote                = $FailedNote
+        FailedMeansInvestigate    = $FailedMeansInvestigate
         NotPassedMeansInvestigate = $NotPassedMeansInvestigate
     }
     return Write-CeBuiltInVerdict @verdictArgs
@@ -167,6 +178,9 @@ function Write-CeBuiltInVerdict {
     .PARAMETER FailedNote
     When given, added after the text of a Failed result.
 
+    .PARAMETER FailedMeansInvestigate
+    When given, Failed is reported as Investigate with this reason after the built-in test's text.
+
     .PARAMETER NotPassedMeansInvestigate
     When given, every result but Passed is reported as Investigate with this reason first.
     #>
@@ -190,6 +204,8 @@ function Write-CeBuiltInVerdict {
 
         [string] $FailedNote,
 
+        [string] $FailedMeansInvestigate,
+
         [string] $NotPassedMeansInvestigate
     )
 
@@ -207,6 +223,10 @@ function Write-CeBuiltInVerdict {
     if ($Result -eq 'Failed' -and $FailedNote) { $text += "`n`n$FailedNote" }
     if ($NotPassedMeansInvestigate) {
         Add-MtTestResultDetail -Result "$NotPassedMeansInvestigate`n`n$text" -Investigate
+        return $false
+    }
+    if ($Result -eq 'Failed' -and $FailedMeansInvestigate) {
+        Add-MtTestResultDetail -Result "$text`n`n$FailedMeansInvestigate" -Investigate
         return $false
     }
     if ($notRun) {

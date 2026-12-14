@@ -19,7 +19,7 @@ checked in to Intune in the last 30 days. If the Defender count is below 90% of 
 (`MinimumCoveragePercent`), or if Intune does not manage any devices on those platforms, the result is
 **Investigate**, because unmonitored devices could still have overdue updates. Overdue devices fail the
 check regardless of coverage. The two counts are compared as totals rather than matched device by device;
-MP.CE.6015 lists the Windows and macOS Intune devices that are not onboarded.
+MP.CE.6010 lists the Windows and macOS Intune devices that are not onboarded.
 
 Windows Update fixes and other vendors' fixes are treated alike: only vulnerabilities that Defender
 tags as having no security update are excluded.

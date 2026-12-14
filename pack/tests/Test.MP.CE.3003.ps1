@@ -1,113 +1,45 @@
-function Test-CeInactiveMemberAccount {
+function Test-CeIosPasscode {
     <#
     .SYNOPSIS
-    Checks that no enabled member account has gone without a successful sign-in for 90 days.
+    Checks that an assigned iOS compliance policy requires a passcode of at least six characters.
 
     .DESCRIPTION
-    Reads every enabled member user with signInActivity (Entra ID P1 and AuditLog.Read.All) and fails when
-    one has no successful sign-in within MaximumInactiveDays.
+    Runs Maester's built-in test MT.1229 with the Cyber Essentials minimum of six characters.
+    The built-in test also requires simple passcodes to be blocked and the screen to lock after
+    inactivity, on the same assigned policy.
 
-    The check reads lastSuccessfulSignInDateTime, the last successful interactive or non-interactive
-    sign-in. lastSignInDateTime also records failed attempts, so a password spray against a dormant account
-    would make it look used; Microsoft recommends lastSuccessfulSignInDateTime for inactive-user reports.
-    It has been recorded since 1 December 2023 and is not backfilled, so an account with no value has not
-    signed in successfully since then.
-
-    Accounts created within the window are not yet counted as inactive. Emergency-access accounts from the
-    EmergencyAccessAccounts setting are left out, users by Id or UserPrincipalName and groups by their
-    members. Guests are out of scope here: MP.CE.3004 and MP.CE.3005 cover them.
+    Skips, without running the built-in test, when Intune manages no iOS or iPadOS device.
     #>
     [MaesterTest(
         Id                 = 'MP.CE.3003',
-        Title              = 'No enabled member account has gone 90 days without a successful sign-in',
-        Product            = 'entra',
-        Feature            = 'identity-governance',
-        Area               = 'identity-lifecycle',
-        ResourceType       = 'User',
-        Severity           = 'Medium',
-        UserImpact         = 'Low',
-        ImplementationCost = 'Medium',
-        Mitre              = 'T1078.004',
-        Control            = 'ncsc-cyber-essentials:A5.2',
+        Title              = 'An assigned iOS compliance policy requires a strong passcode of at least six characters',
+        Product            = 'intune',
+        Feature            = 'device-compliance',
+        Area               = 'devices',
+        ResourceType       = 'Tenant',
+        Severity           = 'High',
+        UserImpact         = 'Medium',
+        ImplementationCost = 'Low',
+        Mitre              = ('T1110', 'T1111'),
+        Control            = ('ncsc-cyber-essentials:A5.9', 'ncsc-cyber-essentials:A5.10'),
         Service            = 'Graph',
-        License            = 'AAD_PREMIUM',
-        Permission         = ('Graph:Scope:AuditLog.Read.All', 'Graph:Scope:Directory.Read.All'),
+        License            = 'INTUNE_A',
+        Permission         = 'Graph:Scope:DeviceManagementManagedDevices.Read.All',
         Tag                = 'CE'
     )]
     [CmdletBinding()]
     [OutputType([bool])]
     param(
-        # Days without a successful sign-in after which an enabled account counts as unused.
-        [ValidateRange(1, 365)]
-        [int] $MaximumInactiveDays = 90,
-
-        # The most accounts to list in the result.
-        [ValidateRange(1, 500)]
-        [int] $MaximumUsersShown = 50,
-
-        # Emergency-access (break-glass) accounts and groups, from the EmergencyAccessAccounts setting.
-        [MaesterParameter(Setting = 'EmergencyAccessAccounts')]
-        [object[]] $EmergencyAccessAccounts = @()
+        # The shortest passcode the policy may require. Cyber Essentials asks for at least six characters.
+        [ValidateRange(6, 16)]
+        [int] $MinimumPasscodeLength = 6
     )
 
-    try {
-        $users = @(Invoke-MtGraphRequest -RelativeUri 'users' -Filter "accountEnabled eq true and userType eq 'Member'" `
-                -Select id, userPrincipalName, accountEnabled, userType, createdDateTime, signInActivity -ErrorAction Stop)
-    } catch {
-        if (Test-CeGraphAccessDenied -ErrorRecord $_) {
-            Add-MtTestResultDetail -SkippedBecause NotAuthorized
-            return
-        }
-        throw
-    }
-
-    $users = @($users | Where-Object { $_.id -and $_.accountEnabled -eq $true })
-    if ($users.Count -eq 0) {
-        Add-MtTestResultDetail -SkippedBecause Custom -SkippedCustomReason 'Microsoft Graph returned no enabled member accounts, so account activity cannot be read. Check that the connection reads users with Directory.Read.All.'
-        return
-    }
-    if (@($users | Where-Object { $_.signInActivity }).Count -eq 0) {
-        Add-MtTestResultDetail -SkippedBecause Custom -SkippedCustomReason 'Microsoft Graph returned no sign-in activity for any account. Sign-in activity needs Microsoft Entra ID P1 and AuditLog.Read.All.'
+    $devices = @(Get-CeManagedDevice | Where-Object Platform -EQ 'iOS')
+    if ($devices.Count -eq 0) {
+        Add-MtTestResultDetail -SkippedBecause Custom -SkippedCustomReason 'Intune manages no iOS or iPadOS device, so an iOS compliance policy is not needed. If iPhones or iPads access your data without Intune, record how a passcode of at least six characters is enforced on them.'
         return
     }
 
-    $excluded = Get-CeEmergencyAccessIdentifier -Account $EmergencyAccessAccounts
-    $cutoff = [datetime]::UtcNow.AddDays(-$MaximumInactiveDays)
-    $checked = 0
-    $inactive = foreach ($user in $users) {
-        if ($excluded.Contains([string] $user.id) -or $excluded.Contains([string] $user.userPrincipalName)) { continue }
-        $checked++
-        $created = if ($user.createdDateTime) { ([datetime] $user.createdDateTime).ToUniversalTime() }
-        if ($created -and $created -ge $cutoff) { continue }
-        $lastSuccess = $user.signInActivity.lastSuccessfulSignInDateTime
-        $lastSuccess = if ($lastSuccess) { ([datetime] $lastSuccess).ToUniversalTime() }
-        if ($lastSuccess -and $lastSuccess -ge $cutoff) { continue }
-        [pscustomobject]@{
-            UserPrincipalName = [string] $user.userPrincipalName
-            Created           = if ($created) { $created.ToString('yyyy-MM-dd') } else { 'Unknown' }
-            LastSuccess       = if ($lastSuccess) { $lastSuccess.ToString('yyyy-MM-dd') } else { 'None recorded' }
-        }
-    }
-    $inactive = @($inactive)
-    $excludedCount = $users.Count - $checked
-    $exclusionNote = if ($excludedCount -gt 0) { " $excludedCount emergency-access account(s) were left out." } else { '' }
-    if ($checked -eq 0) {
-        Add-MtTestResultDetail -SkippedBecause Custom -SkippedCustomReason "Every enabled member account is an emergency-access account, so no account was left to check.$exclusionNote"
-        return
-    }
-
-    if ($inactive.Count -eq 0) {
-        Add-MtTestResultDetail -Result "Well done. All $checked enabled member accounts signed in successfully within the last $MaximumInactiveDays days, or were created within them.$exclusionNote"
-        return $true
-    }
-
-    $shown = @($inactive | Sort-Object LastSuccess, UserPrincipalName | Select-Object -First $MaximumUsersShown)
-    $rows = foreach ($entry in $shown) {
-        "| $(Get-MtSafeMarkdown -Text $entry.UserPrincipalName) | $($entry.Created) | $($entry.LastSuccess) |"
-    }
-    $more = if ($inactive.Count -gt $shown.Count) { "`n`nShowing $($shown.Count) of $($inactive.Count) accounts." } else { '' }
-    $result = "$($inactive.Count) of $checked enabled member accounts have not signed in successfully for $MaximumInactiveDays days or more.$exclusionNote`n`n" +
-        "| User | Created | Last successful sign-in |`n| --- | --- | --- |`n" + ($rows -join "`n") + $more
-    Add-MtTestResultDetail -Result $result
-    return $false
+    return Invoke-CeBuiltInCheck -TestId 'MT.1229' -Parameter @{ MinimumPasscodeLength = $MinimumPasscodeLength }
 }

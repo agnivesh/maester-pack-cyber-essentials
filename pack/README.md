@@ -3,14 +3,16 @@
 Audit your Microsoft 365 tenant against UK **Cyber Essentials** (v3.3) and **Cyber Essentials Plus** (v3.2)
 in a single read-only [Maester](https://maester.dev) run.
 
-This pack runs **60 automated checks** across Entra ID, Intune, Exchange Online, Microsoft Defender, and
-SharePoint Online, mapped directly to the NCSC assessment questions and CE+ sub-tests. Every check includes
-step-by-step remediation instructions and the specific exports or screenshots to keep as assessor evidence.
+This pack runs **44 automated checks** across Entra ID, Intune, Exchange Online, and Microsoft Defender,
+mapped directly to the NCSC assessment questions and CE+ sub-tests. Every check includes step-by-step
+remediation instructions and the specific exports or screenshots to keep as assessor evidence.
 
-> **Read-only and safe to run:** the pack never modifies your tenant (`Global Reader` is enough). It gives
-> you an honest readiness check rather than certification—your assessor decides the final result, and
-> controls outside Microsoft 365 (such as boundary firewalls, non-Microsoft cloud services, and internal
-> processes) remain yours to evidence.
+> **Read-only and safe to run:** the pack never modifies your tenant (`Global Reader` is enough). Cyber
+> Essentials is vendor-agnostic, so this pack checks the Microsoft 365 controls commonly used to meet it and
+> reports `Investigate` (not `Failed`) where CE allows alternative tools (third-party AV/email gateways,
+> BYOD/MAM, or allow listing) or requires human judgement. It shows readiness rather than
+> certification—your assessor decides the final result, and controls outside Microsoft 365 (such as boundary
+> firewalls, non-Microsoft cloud services, and internal processes) remain yours to evidence.
 
 ## What it covers
 
@@ -18,10 +20,13 @@ step-by-step remediation instructions and the specific exports or screenshots to
 | --- | ---: | --- |
 | **Scope & inventory** | 3 | Intune check-in freshness, default compliance behaviour, compliant-device Conditional Access |
 | **Firewalls** | 2 | Windows and macOS software firewalls enforced via Intune |
-| **Secure configuration** | 10 | App consent, stale and guest accounts, device lock/passcode policies, AutoPlay/AutoRun |
+| **Secure configuration** | 6 | Stale member accounts, device lock and passcode policies, AutoPlay/AutoRun |
 | **Security update management** | 9 | 14-day patching rings, overdue CVEs in Defender Vulnerability Management, supported OS versions |
-| **User access control** | 21 | MFA enforcement and registration, legacy auth, separate admin accounts, PIM, LAPS, password policies |
-| **Malware protection** | 15 | Defender Antivirus, ASR rules, network protection, App Control/Gatekeeper, Defender for Office 365 |
+| **User access control** | 14 | MFA enforcement and registration, legacy auth, separate admin accounts, shared mailboxes, password policies |
+| **Malware protection** | 10 | Defender Antivirus, network protection, App Control/Gatekeeper, Defender for Office 365 |
+
+For broader Microsoft 365 hardening beyond Cyber Essentials (such as PIM, Windows LAPS, app consent, or
+guest restrictions), run Maester's built-in CIS benchmark tests (`Invoke-Maester -Tag CIS`).
 
 ## Try it in 3 commands
 
@@ -40,11 +45,12 @@ Invoke-Maester -Pack CE -SkipBuiltIn -OutputMode Stream
 - Use `-OutputMode Stream` on Maester 3.1: several checks invoke built-in Maester tests, which can freeze
   the full-screen dashboard part way through a run. Stream output prints progress line by line and produces
   the exact same HTML report.
-- SharePoint Online is only needed for one check (`MP.CE.6014`) and requires a PnP app registration: add
-  `SharePointOnline -SharePointClientId '<Client ID>'` to `Connect-Maester` (see Maester's
-  [Connect-Maester](https://maester.dev/docs/connect-maester) guide). Without it, that check is skipped.
 
 ## Reading the report
+
+- **Not met (`Failed`) vs. Needs review (`Investigate`):** `Failed` marks a likely Cyber Essentials or CE+
+  gap; `Investigate` marks checks where human judgement, manual scope review, or an alternative tool (such as
+  third-party AV, a third-party email gateway, or BYOD/MAM) may satisfy the requirement.
 
 - **Frameworks > Cyber Essentials** lists every assessment question alongside its checks. Questions with no
   check cannot be evidenced from the tenant alone; each has a `Coverage` fact (Enforced, Evidenced, Partial

@@ -1,40 +1,45 @@
-**Cyber Essentials:** A8.2 · **Cyber Essentials Plus:** sub-tests 3.1, 3.1.1, 3.1.3
+**Cyber Essentials:** A8.3 · **Cyber Essentials Plus:** sub-test 3.1.2
 
-Malware protection must be updated in line with the vendor's recommendations to meet Cyber
-Essentials. Configuring Defender Antivirus to check for new security intelligence (signatures) every
-1 to 4 hours keeps devices current between Windows Update scans. During Cyber Essentials Plus, the
-assessor may inspect signature currency directly if test files do not establish it.
+Cyber Essentials requires malware protection to block connections to malicious websites. Defender
+network protection prevents any application, not just web browsers, from reaching domains Microsoft
+classifies as malicious. During Cyber Essentials Plus, the assessor attempts to download test malware
+in a browser. Only Block mode stops the connection; Audit mode only logs it.
 
-**Fails when:** no assigned Intune Defender Antivirus policy sets the signature update interval to between
-1 and 4 hours, or a policy sets it outside that range.
+**Fails when:** an assigned Intune Windows policy explicitly sets network protection to audit mode or off,
+which conflicts with block mode on devices that receive both.
 
-This check runs Maester's built-in test [MT.1163](https://maester.dev/docs/tests/MT.1163).
+**Investigate when:** no assigned Intune Windows policy configures Defender network protection (confirm
+whether SmartScreen, a third-party web filter, or a secure web gateway covers A8.3), or when the policies
+that set Block are assigned only to groups or exclude one or more groups. The result names the groups and
+exclusions so you can confirm every Windows device is covered.
 
-The built-in test reads Intune Defender Antivirus policies for Windows and skips if there are no
-Windows devices managed by Intune or Defender, or if no Defender Antivirus policy is found. It
-follows two Maester settings: `DefenderEndpointPolicyFiltering` determines which policies are read
-(by default, assigned policies only), and `DefenderEndpointComplianceLogic` determines how multiple
-policies are combined (by default, at least one policy must set the value and none may set a weaker
-one). Change these in your Maester configuration rather than in this pack. macOS devices are not
-checked; record their Defender settings separately.
+This check reads every assigned Intune Windows configuration policy: endpoint security antivirus,
+settings catalog and security baseline policies. It replaces Maester's built-in test
+[MT.1165](https://maester.dev/docs/tests/MT.1165), which also passes on audit mode. Unlike that test, it
+ignores the `DefenderEndpointPolicyFiltering` and `DefenderEndpointComplianceLogic` settings and always
+reads assigned policies only. It skips if there are no Windows devices managed by Intune. macOS
+devices are not checked.
 
 #### Remediation action
 
 1. In the [Intune admin center](https://intune.microsoft.com/#view/Microsoft_Intune_Workflows/SecurityManagementMenu/~/antivirus),
    open **Endpoint security** > **Antivirus**.
-2. In the **Windows** > **Microsoft Defender Antivirus** policy, set **Signature Update Interval** to a
-   value from 1 to 4 hours.
-3. Assign the policy to every Windows device group in scope.
+2. In the **Windows** > **Microsoft Defender Antivirus** policy, set **Enable Network Protection** to
+   **Enabled (block mode)**.
+3. Remove or change any other assigned policy that sets it to audit mode or off, and assign the policy to
+   **All devices**, or confirm the groups you assign it to cover every Windows device in scope.
+4. Optionally, in the [Defender portal](https://security.microsoft.com/securitysettings/endpoints/integration)
+   turn on **Web content filtering** under **Settings** > **Endpoints** > **Advanced features**.
 
 #### Evidence for the assessor
 
 - An export of the Defender Antivirus policy settings and assignments.
-- The Intune **Antivirus agent status** report, or `Get-MpComputerStatus` on a sample device, showing the
-  signature age.
+- A screenshot of a blocked visit to Microsoft's network protection test site from a managed device.
 
 #### Related links
 
-- [Manage Microsoft Defender Antivirus updates](https://learn.microsoft.com/defender-endpoint/microsoft-defender-antivirus-updates)
+- [Turn on network protection](https://learn.microsoft.com/defender-endpoint/enable-network-protection)
+- [Policy CSP - Defender EnableNetworkProtection](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-defender#enablenetworkprotection)
 - [Cyber Essentials requirements v3.3](https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf)
 
 <!--- Results --->

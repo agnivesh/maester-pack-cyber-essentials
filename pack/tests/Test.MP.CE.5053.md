@@ -1,31 +1,34 @@
-**Cyber Essentials:** A7.7
+**Cyber Essentials:** A7.4 · **Cyber Essentials Plus:** sub-test 5.1
 
-Administrator accounts must not be used for everyday tasks such as email and web browsing under Cyber
-Essentials. Leaving an administrator account without licences for Exchange, Teams or the Office apps
-removes those tools at the technical level rather than relying on user habit.
+Under Cyber Essentials, users should only hold the privileges their role requires. By default, the user
+who joins a Windows device to Entra ID becomes its local administrator, allowing them to install software
+and change security settings. In Cyber Essentials Plus, the assessor checks that a standard user cannot
+run administrative tasks without a second sign-in.
 
-**Fails when:** an active member of a role whose name contains "Administrator", or of Global Reader, holds
-any licence other than Microsoft Entra ID P1 or P2.
+**Fails when:** the device registration policy makes the registering user a local administrator on
+Microsoft Entra join.
 
-This check runs Maester's built-in test [CIS.M365.1.1.4](https://maester.dev/docs/tests/CIS.M365.1.1.4).
-It reads only roles whose name contains "Administrator", plus Global Reader. Members of other privileged
-roles, such as Security Reader, Compliance Data Investigator or a custom role with another name, are not
-checked: confirm their licences by hand.
+This check runs Maester's built-in test [MT.1091](https://maester.dev/docs/tests/MT.1091).
+
+Devices enrolled through Windows Autopilot take this setting from the Autopilot profile (**User account
+type: Standard**). Check those profiles too.
 
 #### Remediation action
 
-1. In the [Microsoft 365 admin center](https://admin.microsoft.com/#/users), open each account listed and,
-   on **Licenses and apps**, remove every licence other than Entra ID P1 or P2.
-2. Give each administrator a separate, licensed account for email and everyday work.
+1. In the [Microsoft Entra admin center](https://entra.microsoft.com/#view/Microsoft_AAD_Devices/DevicesMenuBlade/~/DeviceSettings/menuId/Devices),
+   open **Identity** > **Devices** > **Device settings**.
+2. Under **Local administrator settings**, set **Registering user is added as local administrator on the
+   device during Microsoft Entra join** to **None**, and save.
+3. In Intune, set **User account type** to **Standard** in each Windows Autopilot deployment profile.
 
 #### Evidence for the assessor
 
-- A licence export of the administrator accounts.
-- The organisation's policy that administrator accounts are not used for email or browsing.
+- A screenshot of the **Device settings** page and the Autopilot deployment profiles.
+- The membership of the local Administrators group on a sample device.
 
 #### Related links
 
-- [Securing privileged access in Microsoft Entra ID](https://learn.microsoft.com/entra/identity/role-based-access-control/security-planning)
+- [Manage local administrators on Microsoft Entra joined devices](https://learn.microsoft.com/entra/identity/devices/assign-local-admin)
 - [Cyber Essentials requirements v3.3](https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf)
 
 <!--- Results --->

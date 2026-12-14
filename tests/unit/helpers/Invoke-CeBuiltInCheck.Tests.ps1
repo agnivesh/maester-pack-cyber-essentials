@@ -144,6 +144,7 @@ Describe 'Invoke-CeBuiltInCheck' {
     It 'rejects an empty <Name>' -ForEach @(
         @{ Name = 'PassedMeansInvestigate' }
         @{ Name = 'FailedNote' }
+        @{ Name = 'FailedMeansInvestigate' }
         @{ Name = 'NotPassedMeansInvestigate' }
     ) {
         Mock Invoke-MtTest { New-Row -Result Passed }
@@ -240,5 +241,24 @@ Describe 'Invoke-CeBuiltInCheck result text and NotPassedMeansInvestigate' {
 
         Mock Invoke-MtTest { New-Row -Result Error -ReasonCode TestError -ReasonDetail 'boom' }
         { Invoke-CeBuiltInCheck -TestId 'MT.1007' -NotPassedMeansInvestigate 'Partial evidence.' } | Should -Throw '*TestError*boom*'
+    }
+
+    It 'reports Failed as Investigate, with the reason after the inner text, when FailedMeansInvestigate is given' {
+        Mock Invoke-MtTest { New-Row -Result Failed }
+
+        Invoke-CeBuiltInCheck -TestId 'MT.1007' -FailedMeansInvestigate 'Another control may satisfy CE.' | Should -BeFalse
+        Should -Invoke Add-MtTestResultDetail -Times 1 -Exactly -ParameterFilter {
+            $Investigate -and $Result -match 'Inner result text\s+Another control may satisfy CE\.$'
+        }
+    }
+
+    It 'still passes and still skips when FailedMeansInvestigate is given' {
+        Mock Invoke-MtTest { New-Row -Result Passed }
+        Invoke-CeBuiltInCheck -TestId 'MT.1007' -FailedMeansInvestigate 'Another control may satisfy CE.' | Should -BeTrue
+        Should -Invoke Add-MtTestResultDetail -Times 1 -Exactly -ParameterFilter { -not $Investigate -and $Result -notmatch 'Another control' }
+
+        Mock Invoke-MtTest { New-Row -Result Skipped -ReasonCode LicenseNotFound -ReasonDetail 'missing' }
+        Invoke-CeBuiltInCheck -TestId 'MT.1007' -FailedMeansInvestigate 'Another control may satisfy CE.' | Should -BeNullOrEmpty
+        Should -Invoke Add-MtTestResultDetail -Times 1 -Exactly -ParameterFilter { $SkippedBecause -eq 'Custom' }
     }
 }

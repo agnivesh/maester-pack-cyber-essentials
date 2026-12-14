@@ -45,7 +45,7 @@ Describe 'MP.CE.1001 managed device check-in' {
         }
     }
 
-    It 'fails and lists devices that have not checked in within 30 days' {
+    It 'marks Investigate and lists devices that have not checked in within 30 days' {
         Mock Invoke-MtGraphRequest {
             New-Device -Name 'pc-01' -DaysAgo 1
             New-Device -Name 'pc-old' -DaysAgo 31
@@ -53,7 +53,7 @@ Describe 'MP.CE.1001 managed device check-in' {
 
         Test-CeManagedDeviceCheckIn | Should -BeFalse
         Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter {
-            $Result -match '^1 of 2 Intune-managed devices' -and $Result -match 'pc-old' -and $Result -notmatch '\| pc-01 \|' -and $Result -match '\| Windows \| 10\.0\.26100\.1 \| 2 \| 1 \|'
+            $Investigate -and $Result -match '^1 of 2 Intune-managed devices' -and $Result -match 'pc-old' -and $Result -notmatch '\| pc-01 \|' -and $Result -match '\| Windows \| 10\.0\.26100\.1 \| 2 \| 1 \|'
         }
     }
 
@@ -61,7 +61,7 @@ Describe 'MP.CE.1001 managed device check-in' {
         Mock Invoke-MtGraphRequest { New-Device -Name 'pc-never' -DaysAgo -1 }
 
         Test-CeManagedDeviceCheckIn | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match '\| pc-never \| Windows \| [^|]+ \| Never \|' }
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match '\| pc-never \| Windows \| [^|]+ \| Never \|' }
     }
 
     It 'applies StaleDays' {

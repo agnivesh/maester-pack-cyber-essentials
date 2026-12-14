@@ -4,7 +4,7 @@ BeforeAll {
     Import-Module Maester -ErrorAction Stop
     $pack = Join-Path $PSScriptRoot '../../../pack'
     Get-ChildItem (Join-Path $pack 'helpers') -Filter '*.ps1' | ForEach-Object { . $_.FullName }
-    . (Join-Path $pack 'tests/Test.MP.CE.3009.ps1')
+    . (Join-Path $pack 'tests/Test.MP.CE.3005.ps1')
 
     $script:maxFailedId = 'device_vendor_msft_policy_config_devicelock_maxdevicepasswordfailedattempts'
     $script:machineLockoutId = 'device_vendor_msft_policy_config_localpoliciessecurityoptions_interactivelogon_machineaccountlockoutthreshold'
@@ -73,7 +73,7 @@ BeforeAll {
     }
 }
 
-Describe 'MP.CE.3009 Windows failed unlock limit' {
+Describe 'MP.CE.3005 Windows failed unlock limit' {
     BeforeEach {
         Mock Add-MtTestResultDetail { }
         $script:ManagedDevices = @([pscustomobject]@{ id = 'd1'; deviceName = 'PC-1'; operatingSystem = 'Windows' })
@@ -148,12 +148,12 @@ Describe 'MP.CE.3009 Windows failed unlock limit' {
         Test-CeWindowsFailedUnlockLimit | Should -BeFalse
     }
 
-    It 'fails when Windows policies exist but none limits failed attempts' {
+    It 'marks Investigate when Windows policies exist but none limits failed attempts' {
         Set-GraphPolicy -Catalog @(New-CatalogPolicy -Name 'Other' -Instances @(New-SimpleSetting 'device_vendor_msft_policy_config_other' 3)) `
             -Legacy @(New-LegacyPolicy -Failures $null)
 
         Test-CeWindowsFailedUnlockLimit | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'None of the 2 Windows configuration policies' }
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match 'None of the 2 Intune Windows configuration policies' }
     }
 
     It 'ignores legacy profiles for other platforms' {

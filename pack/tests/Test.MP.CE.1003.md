@@ -5,10 +5,9 @@ devices used by home and remote workers. Devices not managed by Intune cannot be
 security controls. A Conditional Access policy requiring a compliant device keeps unmanaged devices out, so
 your scope stays aligned with the devices Intune manages.
 
-**Fails when:** no enabled Conditional Access policy includes **Require device to be marked as compliant**
-as a grant control.
-
-**Investigate when:** at least one such policy exists. This check never passes automatically.
+**Investigate when:** no enabled Conditional Access policy includes **Require device to be marked as
+compliant** (Cyber Essentials allows BYOD and other scoping approaches such as Intune app protection / MAM),
+or when at least one such policy exists. This check never passes or fails automatically.
 
 This check runs Maester's built-in test [MT.1001](https://maester.dev/docs/tests/MT.1001), which only
 verifies that an enabled policy includes the compliant-device grant. It does not check:

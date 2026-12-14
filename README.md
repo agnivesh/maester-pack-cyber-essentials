@@ -1,12 +1,14 @@
 # Cyber Essentials for Microsoft 365 (Maester Pack)
 
-A read-only [Maester](https://maester.dev) pack with **60 automated checks** to assess a Microsoft 365
+A read-only [Maester](https://maester.dev) pack with **44 automated checks** to assess a Microsoft 365
 tenant's readiness for UK **Cyber Essentials** (v3.3) and **Cyber Essentials Plus** (v3.2).
 
-- Covers scope and all five technical controls across Entra ID, Intune, Exchange Online, Microsoft Defender,
-  and SharePoint Online.
+- Covers scope and all five technical controls across Entra ID, Intune, Exchange Online, and Microsoft Defender.
 - Maps every check to NCSC assessment question IDs (flagging automatic-fail questions with `-Tag AutoFail`)
   and CE+ sub-tests (`-Tag CE+`).
+- Cyber Essentials is vendor-agnostic: this pack checks the Microsoft 365 controls commonly used to meet it
+  and reports `Investigate` (not `Failed`) where CE allows alternative tools (such as third-party AV/email
+  gateways, BYOD/MAM, or allow listing) or human judgement.
 - Includes direct admin-centre remediation steps and assessor evidence guidance for every check.
 
 ### Quick start

@@ -29,6 +29,7 @@ function Test-CeCompliantDeviceRequirement {
     [OutputType([bool])]
     param()
 
-    $reason = 'MT.1001 passes on any enabled policy that includes the compliant-device grant, even when it is one of several grants the user can choose, or the policy targets one user or one app. Confirm a policy requires a compliant device for all users and all resources, with no exclusions other than emergency-access accounts.'
-    return Invoke-CeBuiltInCheck -TestId 'MT.1001' -PassedMeansInvestigate $reason
+    $passReason = 'MT.1001 passes on any enabled policy that includes the compliant-device grant, even when it is one of several grants the user can choose, or the policy targets one user or one app. Confirm a policy requires a compliant device for all users and all resources, with no exclusions other than emergency-access accounts.'
+    $failReason = 'Cyber Essentials allows BYOD and other scoping approaches (such as Intune app protection / MAM or documented device controls). Confirm how unmanaged devices are kept out of scope or brought into compliance.'
+    return Invoke-CeBuiltInCheck -TestId 'MT.1001' -PassedMeansInvestigate $passReason -FailedMeansInvestigate $failReason
 }

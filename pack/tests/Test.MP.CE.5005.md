@@ -4,13 +4,14 @@ SMTP AUTH lets a device or app send mail through Exchange Online using only a us
 without prompting for a second factor. Disabling it across the organisation prevents mailbox passwords
 from being used without MFA, as required by Cyber Essentials.
 
-**Fails when:** SMTP AUTH is not turned off for the organisation (`SmtpClientAuthenticationDisabled` is not
-`True` in the Exchange Online transport configuration).
+**Investigate when:** SMTP AUTH is not turned off for the organisation (`SmtpClientAuthenticationDisabled` is
+not `True` in the Exchange Online transport configuration). Confirm it is disabled on every user mailbox and
+that any remaining legacy relay account is documented and restricted.
 
 This check runs Maester's built-in test [CIS.M365.6.5.4](https://maester.dev/docs/tests/CIS.M365.6.5.4).
-SMTP AUTH must be disabled at the organisation level: leaving it enabled globally because one app mailbox
-needs it will cause this check to fail. Disable it for the organisation and enable it only on that
-specific mailbox. The check reads the organisation setting only, so mailbox exceptions are not read: record
+Disabling SMTP AUTH at the organisation level and enabling it only on specific relay mailboxes is the
+cleanest setup; leaving it enabled globally causes this check to report Investigate. The check reads the
+organisation setting only, so mailbox exceptions are not read: record
 each one, with why the device or app cannot use another method, and how the mailbox is protected (a strong,
 unique password, no other use, sign-ins monitored). Cyber Essentials still expects MFA for user accounts,
 so each exception is for the assessor to accept; it is not a pass.
