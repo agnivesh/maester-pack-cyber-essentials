@@ -1,38 +1,36 @@
-function Test-CeWindowsCompliancePassword {
+function Test-CeWindowsAutoPlayOff {
     <#
     .SYNOPSIS
-    Checks that an assigned Windows compliance policy requires a password or PIN of at least six characters
-    and locks the device after inactivity.
+    Checks that an assigned Intune policy turns off AutoPlay on all drives and stops AutoRun commands on
+    Windows.
 
     .DESCRIPTION
-    Reads the Intune compliance policies (beta deviceManagement/deviceCompliancePolicies, with assignments)
-    and evaluates the windows10CompliancePolicy ones. One policy must hold all three settings, because a
-    device is evaluated against each policy as a whole:
+    Reads the Windows settings catalog, endpoint security and security baseline policies (beta
+    deviceManagement/configurationPolicies). One assigned policy must set, at device
+    scope, both:
 
-    - passwordRequired is true;
-    - passwordMinimumLength is at least MinimumPasswordLength;
-    - passwordMinutesOfInactivityBeforeLock is set, and no more than MaximumInactivityMinutes. A missing or
-      zero value means the setting is not configured and does not pass.
+    - Turn off Autoplay (Autoplay/TurnOffAutoPlay) Enabled, with Turn off Autoplay on: All drives;
+    - Set the default behavior for AutoRun (Autoplay/SetDefaultAutoRunBehavior) Enabled, with Do not
+      execute any autorun commands.
 
-    A pass needs a policy that meets all three and is assigned to All devices or All users. A policy that
-    meets them but is assigned only to groups gives Investigate, naming the groups. Skips, without reading
-    the policies, when Intune manages no Windows device. With Windows devices but no Windows compliance
-    policy at all the result is Investigate.
-
-    The inactivity lock goes beyond the Cyber Essentials minimum, which asks only for a password or PIN.
+    These are the values of the Microsoft security baseline. The setting definition and option IDs are in
+    $required. A pass needs that policy assigned to All devices or All users; a policy assigned only to
+    groups gives Investigate, naming the groups. Administrative Templates profiles and Group Policy are not
+    read. Skips, without reading the policies, when Intune manages no Windows device. With Windows devices
+    but no Windows policy at all the result is Investigate.
     #>
     [MaesterTest(
         Id                 = 'MP.CE.3006',
-        Title              = 'An assigned Windows compliance policy requires a password of at least six characters and a screen lock',
+        Title              = 'AutoPlay and AutoRun are turned off on Windows by an assigned Intune policy',
         Product            = 'intune',
-        Feature            = 'device-compliance',
+        Feature            = 'device-configuration',
         Area               = 'devices',
         ResourceType       = 'Policy',
-        Severity           = 'High',
-        UserImpact         = 'Medium',
+        Severity           = 'Medium',
+        UserImpact         = 'Low',
         ImplementationCost = 'Low',
-        Mitre              = ('T1110', 'T1111'),
-        Control            = ('ncsc-cyber-essentials:A5.9', 'ncsc-cyber-essentials:A5.10'),
+        Mitre              = ('T1091', 'T1204.002'),
+        Control            = 'ncsc-cyber-essentials:A5.8',
         Service            = 'Graph',
         License            = 'INTUNE_A',
         Permission         = ('Graph:Scope:DeviceManagementConfiguration.Read.All', 'Graph:Scope:DeviceManagementManagedDevices.Read.All'),
@@ -40,25 +38,24 @@ function Test-CeWindowsCompliancePassword {
     )]
     [CmdletBinding()]
     [OutputType([bool])]
-    param(
-        # The shortest password or PIN the policy may require. Cyber Essentials asks for at least six characters.
-        [ValidateRange(6, 16)]
-        [int] $MinimumPasswordLength = 6,
+    param()
 
-        # The longest inactivity, in minutes, the policy may allow before the device locks.
-        [ValidateRange(1, 60)]
-        [int] $MaximumInactivityMinutes = 15
-    )
+    $prefix = 'device_vendor_msft_policy_config_autoplay_'
+    $required = [ordered]@{
+        "$($prefix)turnoffautoplay"                            = "$($prefix)turnoffautoplay_1"
+        "$($prefix)turnoffautoplay_autorun_box"                = "$($prefix)turnoffautoplay_autorun_box_255"
+        "$($prefix)setdefaultautorunbehavior"                  = "$($prefix)setdefaultautorunbehavior_1"
+        "$($prefix)setdefaultautorunbehavior_noautorun_dropdown" = "$($prefix)setdefaultautorunbehavior_noautorun_dropdown_1"
+    }
 
     $windowsDevices = @(Get-CeManagedDevice | Where-Object Platform -EQ 'Windows')
     if ($windowsDevices.Count -eq 0) {
-        Add-MtTestResultDetail -SkippedBecause Custom -SkippedCustomReason 'Intune manages no Windows device, so a Windows compliance policy is not needed. If Windows devices access your data without Intune, record how they require a password or PIN of at least six characters.'
+        Add-MtTestResultDetail -SkippedBecause Custom -SkippedCustomReason 'Intune manages no Windows device, so no Windows AutoPlay policy is needed. If Windows devices access your data without Intune, record how AutoPlay and AutoRun are turned off on them.'
         return
     }
 
     try {
-        $policies = @(Invoke-MtGraphRequest -RelativeUri 'deviceManagement/deviceCompliancePolicies' -ApiVersion beta `
-                -QueryParameters @{ expand = 'assignments' } -ErrorAction Stop)
+        $policies = @(Get-CeConfigurationPolicy -Platform windows10)
     } catch {
         if (Test-CeGraphAccessDenied -ErrorRecord $_) {
             Add-MtTestResultDetail -SkippedBecause NotAuthorized
@@ -67,85 +64,64 @@ function Test-CeWindowsCompliancePassword {
         throw
     }
 
-    $windows = @($policies | Where-Object { $_.id -and $_.'@odata.type' -eq '#microsoft.graph.windows10CompliancePolicy' })
-    if ($windows.Count -eq 0) {
-        $result = 'No Windows compliance policy was found in Intune. If Windows devices are in scope, create a Windows 10 and later ' +
-            "compliance policy that requires a password of at least $MinimumPasswordLength characters and locks the device after " +
-            "$MaximumInactivityMinutes minutes or less, and assign it."
+    if ($policies.Count -eq 0) {
+        $result = 'No Windows configuration policy was found in Intune. If Windows devices are in scope, turn off AutoPlay on all ' +
+            'drives and set AutoRun to not execute any commands in an assigned settings catalog policy.'
         Add-MtTestResultDetail -Result $result -Investigate
         return $false
     }
 
-    $rows = @($windows | ForEach-Object {
-            ConvertTo-CeWindowsPasswordRow -Policy $_ -MinimumPasswordLength $MinimumPasswordLength -MaximumInactivityMinutes $MaximumInactivityMinutes
-        })
-    Resolve-CeAssignmentScope -Scope $rows.Assignment
-
-    $table = Format-CeWindowsPasswordTable -Row $rows
-
-    $requirement = "requires a password of at least $MinimumPasswordLength characters and locks the device after $MaximumInactivityMinutes minutes or less"
-    $reach = Get-CeWidestReach -Scope @($rows | Where-Object Meets | ForEach-Object { $_.Assignment })
-    if ($reach -eq 'All') {
-        Add-MtTestResultDetail -Result "Well done. A Windows compliance policy assigned to all devices or users $requirement.`n`n$table"
-        return $true
-    }
-    if ($reach -eq 'Limited') {
-        Add-MtTestResultDetail -Investigate -Result "A Windows compliance policy $requirement, but it is assigned only to groups. Confirm the groups listed below cover every Windows device.`n`n$table"
+    $rows = @($policies | ForEach-Object { Get-CeAutoPlayRow -Policy $_ -Required $required -Prefix $prefix })
+    if ($rows.Count -eq 0) {
+        Add-MtTestResultDetail -Result "None of the $($policies.Count) Windows configuration policies configures AutoPlay or AutoRun."
         return $false
     }
 
-    $summary = if (@($rows | Where-Object Meets).Count -gt 0) {
-        'A Windows compliance policy meets the requirement but is not assigned, so no device is evaluated against it.'
-    } else {
-        "None of the $($rows.Count) Windows compliance policies $requirement."
+    Resolve-CeAssignmentScope -Scope $rows.Assignment
+    $table = "| Policy | AutoPlay | AutoRun | Assignment | Meets the requirement |`n| --- | --- | --- | --- | --- |`n" + (($rows | ForEach-Object {
+                "| $(Get-MtSafeMarkdown -Text $_.Name) | $($_.AutoPlay) | $($_.AutoRun) | $($_.Assignment.Text) | $($_.MeetsText) |"
+            }) -join "`n")
+
+    $reach = Get-CeWidestReach -Scope @($rows | Where-Object Meets | ForEach-Object { $_.Assignment })
+    if ($reach -eq 'All') {
+        Add-MtTestResultDetail -Result "Well done. A policy assigned to all devices or users turns off AutoPlay on all drives and stops AutoRun commands on Windows.`n`n$table"
+        return $true
     }
-    Add-MtTestResultDetail -Result "$summary`n`n$table"
+    if ($reach -eq 'Limited') {
+        Add-MtTestResultDetail -Investigate -Result "A policy turns off AutoPlay on all drives and stops AutoRun commands, but it is assigned only to groups. Confirm the groups listed below cover every Windows device.`n`n$table"
+        return $false
+    }
+    Add-MtTestResultDetail -Result "No assigned Windows policy both turns off AutoPlay on all drives and stops AutoRun commands.`n`n$table"
     return $false
 }
 
-function ConvertTo-CeWindowsPasswordRow {
+function Get-CeAutoPlayRow {
     <#
     .SYNOPSIS
-    Evaluates one Windows compliance policy against the password and inactivity lock requirement.
+    Evaluates the AutoPlay and AutoRun settings of one Windows policy; returns nothing when it sets neither.
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]
     param(
         [Parameter(Mandatory)] [object] $Policy,
-        [Parameter(Mandatory)] [int] $MinimumPasswordLength,
-        [Parameter(Mandatory)] [int] $MaximumInactivityMinutes
+        [Parameter(Mandatory)] [System.Collections.IDictionary] $Required,
+        [Parameter(Mandatory)] [string] $Prefix
     )
 
-    $length = $Policy.passwordMinimumLength
-    $lock = $Policy.passwordMinutesOfInactivityBeforeLock
-    $lockSet = $null -ne $lock -and [int] $lock -gt 0
-    $lengthMet = $null -ne $length -and [int] $length -ge $MinimumPasswordLength
+    $related = @($Policy.Settings | Where-Object { $_.SettingDefinitionId -match "^$([regex]::Escape($Prefix))(turnoffautoplay|setdefaultautorunbehavior)" })
+    if ($related.Count -eq 0) { return }
+    $met = @($Required.Keys | Where-Object {
+            $id = $_
+            @($related | Where-Object { $_.SettingDefinitionId -eq $id -and $_.Value -eq $Required[$id] }).Count -gt 0
+        })
+    $autoPlayMet = @($Required.Keys | Where-Object { $_ -like "$($Prefix)turnoffautoplay*" -and $_ -notin $met }).Count -eq 0
+    $autoRunMet = @($Required.Keys | Where-Object { $_ -like "$($Prefix)setdefaultautorunbehavior*" -and $_ -notin $met }).Count -eq 0
     [pscustomobject]@{
-        Name       = [string] $Policy.displayName
-        Required   = $Policy.passwordRequired -eq $true
-        Length     = if ($length) { $length } else { 'Not configured' }
-        Lock       = if ($lockSet) { "$lock min" } else { 'Not configured' }
-        Assignment = Get-CeAssignmentScope -Assignment $Policy.assignments
-        Meets      = $Policy.passwordRequired -eq $true -and $lengthMet -and $lockSet -and [int] $lock -le $MaximumInactivityMinutes
+        Name       = [string] $Policy.Name
+        AutoPlay   = if ($autoPlayMet) { 'Off on all drives' } else { 'Not off on all drives' }
+        AutoRun    = if ($autoRunMet) { 'Commands not run' } else { 'Not blocked' }
+        Assignment = $Policy.Assignment
+        Meets      = $met.Count -eq $Required.Count
+        MeetsText  = if ($met.Count -eq $Required.Count) { 'Yes' } else { 'No' }
     }
-}
-
-function Format-CeWindowsPasswordTable {
-    <#
-    .SYNOPSIS
-    Shows the Windows compliance policies evaluated for the password requirement as a Markdown table.
-    #>
-    [CmdletBinding()]
-    [OutputType([string])]
-    param(
-        [Parameter(Mandatory)] [object[]] $Row
-    )
-
-    $table = "| Policy | Password required | Minimum length | Locks after | Assignment | Meets the requirement |`n| --- | --- | --- | --- | --- | --- |`n"
-    foreach ($item in $Row) {
-        $required = if ($item.Required) { 'Yes' } else { 'No' }
-        $meets = if ($item.Meets) { 'Yes' } else { 'No' }
-        $table += "| $(Get-MtSafeMarkdown -Text $item.Name) | $required | $($item.Length) | $($item.Lock) | $($item.Assignment.Text) | $meets |`n"
-    }
-    return $table
 }

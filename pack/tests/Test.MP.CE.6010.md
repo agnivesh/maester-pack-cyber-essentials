@@ -1,35 +1,44 @@
-**Cyber Essentials:** A8.2 · **Cyber Essentials Plus:** sub-tests 3.1, 3.1.1, 3.1.3
+**Cyber Essentials:** A8.1 · **Cyber Essentials Plus:** sub-tests 3.1, 3.1.1, 3.1.3, 3.2
 
-To prevent malware from running as required by Cyber Essentials, Safe Attachments opens email
-attachments in a sandbox before delivery and blocks any that behave maliciously, including new
-threats not yet covered by signatures. During Cyber Essentials Plus, the assessor emails test malware
-and fails the device if it is delivered.
+Cyber Essentials requires every in-scope device to run malware protection. Devices onboarded to
+Microsoft Defender for Endpoint report their protection status to the Defender portal, giving you and
+the assessor visibility that protection is active and up to date. A device managed by Intune without
+Defender onboarding provides no such evidence.
 
-**Fails when:** the Safe Attachments policy that applies first (Strict preset, Standard preset, the
-highest-priority custom policy, or Built-in protection) is off, does not block, does not use admin-only
-quarantine, or does not cover every recipient. The result is Investigate when coverage depends on group
-membership the check cannot read.
+**Investigate when:** a Windows or macOS device that checked in to Intune within `ActiveWithinDays` (30) is
+not reported as onboarded by Defender, or is not seen by Defender at all. If another anti-malware product
+protects those devices, record evidence from that console instead.
 
-This check runs Maester's built-in test [CIS.M365.2.1.4](https://maester.dev/docs/tests/CIS.M365.2.1.4).
-It needs Microsoft Defender for Office 365 Plan 1, part of Microsoft 365 Business Premium and E5.
+The check reads Intune's managed devices and the `OnboardingStatus` column of the advanced hunting
+`DeviceInfo` table, matched on the Microsoft Entra device ID. It is Investigate when the query fails, when
+Defender reports no devices, or when an onboarded device matches by name only. It skips when Intune
+does not manage any active Windows or macOS devices.
+
+Advanced hunting needs Defender for Endpoint Plan 2 (in Microsoft 365 E5); it is not part of Defender for
+Business or Microsoft 365 Business Premium. Without it the check does not run: use the Intune **EDR
+Onboarding Status** report as evidence instead.
 
 #### Remediation action
 
-1. In the [Microsoft Defender portal](https://security.microsoft.com/presetSecurityPolicies), open
-   **Email & collaboration** > **Policies & rules** > **Threat policies** > **Preset security policies**.
-2. Turn on the **Standard** or **Strict** preset and apply it to all recipients, or edit your custom
-   [Safe Attachments policy](https://security.microsoft.com/safeattachmentv2): **Block**, quarantine policy
-   **AdminOnlyAccessPolicy**, and all accepted domains as recipients.
+1. In the [Intune admin center](https://intune.microsoft.com/#view/Microsoft_Intune_Workflows/SecurityManagementMenu/~/edr),
+   open **Endpoint security** > **Endpoint detection and response** and check the **EDR Onboarding
+   Status** tab.
+2. Make sure the connection to Defender for Endpoint is on (**Tenant administration** > **Connectors and
+   tokens** > **Microsoft Defender for Endpoint**).
+3. Deploy an endpoint detection and response policy (**Auto from connector**) to every Windows device
+   group, and onboard Macs with the Defender for Endpoint app and onboarding package.
+4. Check the devices listed below: restart them, check they can reach the Defender service, and look at
+   the sensor health in the Defender portal.
 
 #### Evidence for the assessor
 
-- An export of the Safe Attachments policies and rules.
-- The Defender **Threat protection status** report showing attachments blocked.
+- The Intune **EDR Onboarding Status** report, or the Defender portal device inventory export.
+- The list of in-scope devices, so the assessor can compare the two.
 
 #### Related links
 
-- [Safe Attachments in Defender for Office 365](https://learn.microsoft.com/defender-office-365/safe-attachments-about)
-- [Preset security policies](https://learn.microsoft.com/defender-office-365/preset-security-policies)
+- [Deploy endpoint detection and response policy with Intune](https://learn.microsoft.com/intune/device-configuration/endpoint-security/deploy-edr)
+- [DeviceInfo table in advanced hunting](https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceinfo-table)
 - [Cyber Essentials requirements v3.3](https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf)
 
 <!--- Results --->

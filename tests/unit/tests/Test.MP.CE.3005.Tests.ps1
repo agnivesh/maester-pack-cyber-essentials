@@ -4,7 +4,7 @@ BeforeAll {
     Import-Module Maester -ErrorAction Stop
     $pack = Join-Path $PSScriptRoot '../../../pack'
     Get-ChildItem (Join-Path $pack 'helpers') -Filter '*.ps1' | ForEach-Object { . $_.FullName }
-    . (Join-Path $pack 'tests/Test.MP.CE.3009.ps1')
+    . (Join-Path $pack 'tests/Test.MP.CE.3005.ps1')
 
     $script:maxFailedId = 'device_vendor_msft_policy_config_devicelock_maxdevicepasswordfailedattempts'
     $script:machineLockoutId = 'device_vendor_msft_policy_config_localpoliciessecurityoptions_interactivelogon_machineaccountlockoutthreshold'
@@ -73,7 +73,7 @@ BeforeAll {
     }
 }
 
-Describe 'MP.CE.3009 Windows failed unlock limit' {
+Describe 'MP.CE.3005 Windows failed unlock limit' {
     BeforeEach {
         Mock Add-MtTestResultDetail { }
         $script:ManagedDevices = @([pscustomobject]@{ id = 'd1'; deviceName = 'PC-1'; operatingSystem = 'Windows' })

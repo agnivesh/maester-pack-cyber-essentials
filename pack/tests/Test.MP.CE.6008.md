@@ -1,36 +1,52 @@
-**Cyber Essentials:** A8.4 · **Cyber Essentials Plus:** sub-test 3.2
+**Cyber Essentials:** A8.3 · **Cyber Essentials Plus:** sub-test 3.1.2
 
-Where application allow listing is used, Cyber Essentials requires that users cannot install or run
-unsigned applications. On macOS, Gatekeeper enforces this control: when restricted to the App Store
-and identified developers, it blocks applications that are not signed and notarised by a known
-developer.
+To meet the Cyber Essentials requirement to block connections to malicious websites, Safe Links
+checks URLs in email, Teams and Office documents at the time of click and blocks access if the
+destination is malicious, even if the site was compromised after delivery. Cyber Essentials does not
+require a custom policy: in tenants with Microsoft Defender for Office 365, the **Built-in
+protection** preset enables Safe Links for email, Teams and Office apps for all recipients not
+covered by another Safe Links policy.
 
-**Fails when:** no assigned Intune macOS compliance policy or settings catalog policy restricts Gatekeeper
-to the App Store, or to the App Store and identified developers.
+**Investigate when:** an enabled Safe Links policy (the Strict or Standard preset, or a custom policy with an
+enabled rule) does not turn on Safe Links for email, Teams and Office apps, or when Built-in protection is
+off and no other Safe Links policy is enabled. Confirm that endpoint or browser web protection (such as
+MP.CE.6003, SmartScreen, or a third-party gateway) blocks malicious websites instead.
 
-This check runs Maester's built-in test [MT.1215](https://maester.dev/docs/tests/MT.1215). It passes when
-at least one assigned policy restricts app sources; check that the policy reaches every Mac in scope.
+**Passes when:** every enabled policy turns all three on and Built-in protection is on with no exceptions,
+so everyone else is covered by it. When Built-in protection has exceptions, is off, or cannot be read, the
+result is Investigate: confirm the other policies cover every recipient. When Exchange Online returns neither
+the Built-in protection rule nor an enabled Safe Links rule, the check is skipped.
 
-The check is skipped if there are no macOS devices managed by Intune, as no Gatekeeper policy is
-needed. Record how Gatekeeper is set on Macs outside Intune.
+Real-time URL scanning and **Let users click through to the original URL** are shown in the result but do
+not decide it. Built-in protection lets users click through a warning page and this cannot be changed; the
+Standard and Strict presets block it. Turning on a preset for all recipients is the stronger choice.
+
+It needs Microsoft Defender for Office 365 Plan 1. Safe Links does not replace endpoint web protection;
+see MP.CE.6003.
 
 #### Remediation action
 
-1. In the [Intune admin center](https://intune.microsoft.com/#view/Microsoft_Intune_DeviceSettings/DevicesMacOsMenu/~/compliance),
-   open **Devices** > **macOS** > **Compliance policies**.
-2. Under **System Security**, set **Allow apps downloaded from these locations** to **Mac App Store and
-   identified developers** or stricter. To enforce it, not only report it, add the **System Policy Control**
-   payload in a settings catalog policy.
-3. Assign the policy to every macOS device group in scope.
+1. In the [Microsoft Defender portal](https://security.microsoft.com/presetSecurityPolicies), check that
+   **Built-in protection** has no exclusions, or turn on the **Standard** or **Strict** preset security
+   policy for all recipients.
+2. In each custom [Safe Links policy](https://security.microsoft.com/safelinksv2), turn on Safe Links for
+   email, Microsoft Teams and Office 365 apps. Prefer to turn off **Let users click through to the
+   original URL**.
 
 #### Evidence for the assessor
 
-- An export of the macOS compliance or configuration policy and its assignments.
-- The compliance report showing Macs compliant with the Gatekeeper setting.
+- A screenshot of **Preset security policies** showing Built-in protection and any Standard or Strict
+  preset with its recipients.
+- An export of the Safe Links policies and rules (`Get-SafeLinksPolicy`, `Get-SafeLinksRule`,
+  `Get-ATPBuiltInProtectionRule`).
+- The Safe Links URL click report.
 
 #### Related links
 
-- [macOS compliance settings in Intune](https://learn.microsoft.com/intune/device-security/compliance/ref-macos-settings)
+- [Safe Links in Defender for Office 365](https://learn.microsoft.com/defender-office-365/safe-links-about)
+- [Preset security policies](https://learn.microsoft.com/defender-office-365/preset-security-policies)
+- [Recommended Safe Links policy settings](https://learn.microsoft.com/defender-office-365/recommended-settings-for-eop-and-office365#safe-links-policy-settings)
+- [Get-ATPBuiltInProtectionRule](https://learn.microsoft.com/powershell/module/exchangepowershell/get-atpbuiltinprotectionrule)
 - [Cyber Essentials requirements v3.3](https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf)
 
 <!--- Results --->

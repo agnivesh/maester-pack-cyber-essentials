@@ -4,7 +4,7 @@ BeforeAll {
     Import-Module Maester -ErrorAction Stop
     $pack = Join-Path $PSScriptRoot '../../../pack'
     Get-ChildItem (Join-Path $pack 'helpers') -Filter '*.ps1' | ForEach-Object { . $_.FullName }
-    . (Join-Path $pack 'tests/Test.MP.CE.3008.ps1')
+    . (Join-Path $pack 'tests/Test.MP.CE.3004.ps1')
 
     function New-ManagedDevice {
         param([string] $OperatingSystem)
@@ -24,7 +24,7 @@ BeforeAll {
     }
 }
 
-Describe 'MP.CE.3008 Android password' {
+Describe 'MP.CE.3004 Android password' {
     BeforeEach {
         Mock Add-MtTestResultDetail { }
         $script:ManagedDevices = @((New-ManagedDevice -OperatingSystem 'iOS'), (New-ManagedDevice -OperatingSystem 'Android'))

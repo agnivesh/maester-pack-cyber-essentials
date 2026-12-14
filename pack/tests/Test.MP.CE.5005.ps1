@@ -26,5 +26,6 @@ function Test-CeSmtpAuthDisabled {
     [OutputType([bool])]
     param()
 
-    return Invoke-CeBuiltInCheck -TestId 'CIS.M365.6.5.4'
+    $failReason = 'SMTP AUTH is enabled at the organisation level. Confirm it is disabled on every user mailbox (and any remaining relay account is documented and restricted), as user accounts must not authenticate without MFA.'
+    return Invoke-CeBuiltInCheck -TestId 'CIS.M365.6.5.4' -FailedMeansInvestigate $failReason
 }

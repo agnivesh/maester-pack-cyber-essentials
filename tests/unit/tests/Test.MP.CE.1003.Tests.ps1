@@ -40,11 +40,11 @@ Describe 'MP.CE.1003 compliant device required' {
         }
     }
 
-    It 'fails when MT.1001 fails' {
+    It 'is Investigate when MT.1001 fails' {
         Mock Invoke-MtTest { New-Row -Result Failed }
 
         Test-CeCompliantDeviceRequirement | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -Exactly -ParameterFilter { -not $Investigate -and $Result -notmatch 'all users and all resources' }
+        Should -Invoke Add-MtTestResultDetail -Times 1 -Exactly -ParameterFilter { $Investigate -and $Result -match 'BYOD' }
     }
 
     It 'skips, and gives no verdict, when MT.1001 is skipped' {

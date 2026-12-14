@@ -4,7 +4,7 @@ BeforeAll {
     Import-Module Maester -ErrorAction Stop
     $pack = Join-Path $PSScriptRoot '../../../pack'
     Get-ChildItem (Join-Path $pack 'helpers') -Filter '*.ps1' | ForEach-Object { . $_.FullName }
-    . (Join-Path $pack 'tests/Test.MP.CE.5055.ps1')
+    . (Join-Path $pack 'tests/Test.MP.CE.5052.ps1')
 
     function New-Row {
         param([string] $Result)
@@ -19,7 +19,7 @@ BeforeAll {
     }
 }
 
-Describe 'MP.CE.5055 no unused administrator' {
+Describe 'MP.CE.5052 no unused administrator' {
     BeforeEach {
         Mock Add-MtTestResultDetail { }
     }

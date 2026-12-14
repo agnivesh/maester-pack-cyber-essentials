@@ -6,61 +6,64 @@ BeforeAll {
     Get-ChildItem (Join-Path $pack 'helpers') -Filter '*.ps1' | ForEach-Object { . $_.FullName }
     . (Join-Path $pack 'tests/Test.MP.CE.6005.ps1')
 
-    $networkSettingId = 'device_vendor_msft_policy_config_defender_enablenetworkprotection'
-    function New-NetworkProtectionSetting {
-        param([string] $Value)
-        [pscustomobject]@{ settingInstance = [pscustomobject]@{ settingDefinitionId = $networkSettingId; choiceSettingValue = [pscustomobject]@{ value = "$($networkSettingId)_$Value"; children = @() } } }
+    function New-ManagedDevice {
+        param([string] $OperatingSystem)
+        [pscustomobject]@{ id = [guid]::NewGuid().Guid; deviceName = "$OperatingSystem-1"; operatingSystem = $OperatingSystem }
+    }
+
+    function New-Row {
+        param([string] $Result)
+        [pscustomobject]@{
+            Id           = 'MT.1215'
+            Result       = $Result
+            ReasonCode   = ''
+            ReasonDetail = ''
+            HelpUrl      = 'https://maester.dev/docs/tests/MT.1215'
+            ResultDetail = [pscustomobject]@{ TestResult = 'Built-in result.' }
+        }
     }
 }
 
-Describe 'MP.CE.6005 network protection in block mode' {
+Describe 'MP.CE.6005 macOS Gatekeeper' {
     BeforeEach {
         Mock Add-MtTestResultDetail { }
-        Mock Invoke-MtGraphRequest { @([pscustomobject]@{ id = 'd1'; operatingSystem = 'Windows' }) } -ParameterFilter { $RelativeUri -eq 'deviceManagement/managedDevices' }
-        Mock Invoke-MtGraphRequest {
-            @([pscustomobject]@{ id = 'p1'; name = 'Baseline'; assignments = @([pscustomobject]@{ target = [pscustomobject]@{ '@odata.type' = '#microsoft.graph.allDevicesAssignmentTarget' } }) })
-        } -ParameterFilter { $RelativeUri -eq 'deviceManagement/configurationPolicies' }
-        Mock Invoke-MtGraphRequest { @(New-NetworkProtectionSetting -Value '1') } -ParameterFilter { $RelativeUri -like '*/settings' }
-        Mock Invoke-MtGraphRequest { [pscustomobject]@{ id = '11111111-1111-1111-1111-111111111111'; displayName = 'Web pilot' } } -ParameterFilter { $RelativeUri -eq 'groups' }
+        $script:ManagedDevices = @((New-ManagedDevice -OperatingSystem 'Windows'), (New-ManagedDevice -OperatingSystem 'macOS'))
+        Mock Invoke-MtGraphRequest { $script:ManagedDevices }
+        $script:InnerResult = 'Passed'
+        Mock Invoke-MtTest { New-Row -Result $script:InnerResult }
     }
 
-    It 'passes when an assigned policy turns on block mode' {
-        Test-CeNetworkProtectionBlock | Should -BeTrue
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { -not $Investigate -and $Result -match '\| Baseline \| Block \| All devices \|' }
+    It 'skips, and does not run MT.1215, when Intune manages no macOS device' {
+        $script:ManagedDevices = @((New-ManagedDevice -OperatingSystem 'Windows'))
+
+        Test-CeMacGatekeeperRestriction | Should -BeNullOrEmpty
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $SkippedBecause -eq 'Custom' -and $SkippedCustomReason -match 'no macOS device' }
+        Should -Invoke Invoke-MtTest -Times 0
     }
 
-    It 'is Investigate, naming the groups, when the blocking policy is assigned only to groups' {
-        Mock Invoke-MtGraphRequest {
-            @([pscustomobject]@{ id = 'p1'; name = 'Baseline'; assignments = @([pscustomobject]@{ target = [pscustomobject]@{ '@odata.type' = '#microsoft.graph.groupAssignmentTarget'; groupId = '11111111-1111-1111-1111-111111111111' } }) })
-        } -ParameterFilter { $RelativeUri -eq 'deviceManagement/configurationPolicies' }
+    It 'skips, and does not pass, when Intune returns no devices' {
+        $script:ManagedDevices = @()
 
-        Test-CeNetworkProtectionBlock | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match '\| Baseline \| Block \| Web pilot \|' }
-    }
-
-    It 'fails on audit mode, which does not block' {
-        Mock Invoke-MtGraphRequest { @(New-NetworkProtectionSetting -Value '2') } -ParameterFilter { $RelativeUri -like '*/settings' }
-
-        Test-CeNetworkProtectionBlock | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match '\| Baseline \| Audit \|' }
-    }
-
-    It 'fails, and does not pass, when no policy sets network protection' {
-        Mock Invoke-MtGraphRequest { @() } -ParameterFilter { $RelativeUri -like '*/settings' }
-
-        Test-CeNetworkProtectionBlock | Should -BeFalse
-    }
-
-    It 'skips when Intune manages no Windows device' {
-        Mock Invoke-MtGraphRequest { @() } -ParameterFilter { $RelativeUri -eq 'deviceManagement/managedDevices' }
-
-        Test-CeNetworkProtectionBlock | Should -BeNullOrEmpty
+        Test-CeMacGatekeeperRestriction | Should -BeNullOrEmpty
         Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $SkippedBecause -eq 'Custom' }
+        Should -Invoke Invoke-MtTest -Times 0
     }
 
-    It 'lets a failed Graph read end the test as an error' {
-        Mock Invoke-MtGraphRequest { throw 'Forbidden' } -ParameterFilter { $RelativeUri -eq 'deviceManagement/configurationPolicies' }
+    It 'passes when MT.1215 passes and marks Investigate when MT.1215 fails' -ForEach @(
+        @{ Result = 'Passed'; Expected = $true; Investigated = $false }
+        @{ Result = 'Failed'; Expected = $false; Investigated = $true }
+    ) {
+        $script:InnerResult = $Result
 
-        { Test-CeNetworkProtectionBlock } | Should -Throw '*Forbidden*'
+        Test-CeMacGatekeeperRestriction | Should -Be $Expected
+        Should -Invoke Invoke-MtTest -Times 1 -ParameterFilter { $Id -eq 'MT.1215' }
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { [bool]$Investigate -eq $Investigated }
+    }
+
+    It 'lets a failed Intune request end the test as an error' {
+        Mock Invoke-MtGraphRequest { throw 'Forbidden' }
+
+        { Test-CeMacGatekeeperRestriction } | Should -Throw '*Forbidden*'
+        Should -Invoke Invoke-MtTest -Times 0
     }
 }

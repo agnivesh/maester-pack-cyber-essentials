@@ -90,7 +90,7 @@ Describe 'MP.CE.5050 administrator register' {
     }
 
     It 'lists the members of a role-assignable group under the group' {
-        Set-GraphMock -Active @(New-Assignment -RoleId $globalAdmin -PrincipalId '55555555-5555-5555-5555-555555555555' -Type group -Name 'Tier 0 admins') -GroupMembers @(
+        Set-GraphMock -Active @(New-Assignment -RoleId $globalAdmin -PrincipalId '7c1b8c2e-1d55-4a4e-9a0c-3a0c2f0e7d11' -Type group -Name 'Tier 0 admins') -GroupMembers @(
             [pscustomobject]@{ '@odata.type' = '#microsoft.graph.user'; id = 'u9'; displayName = 'Dee'; userPrincipalName = 'dee@contoso.com' }
         )
 

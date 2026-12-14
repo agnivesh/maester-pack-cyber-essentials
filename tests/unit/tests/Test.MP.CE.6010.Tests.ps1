@@ -4,7 +4,7 @@ BeforeAll {
     Import-Module Maester -ErrorAction Stop
     $pack = Join-Path $PSScriptRoot '../../../pack'
     Get-ChildItem (Join-Path $pack 'helpers') -Filter '*.ps1' | ForEach-Object { . $_.FullName }
-    . (Join-Path $pack 'tests/Test.MP.CE.6015.ps1')
+    . (Join-Path $pack 'tests/Test.MP.CE.6010.ps1')
 
     $recent = (Get-Date).ToUniversalTime().AddDays(-2).ToString('o')
     $old = (Get-Date).ToUniversalTime().AddDays(-20).ToString('o')
@@ -18,7 +18,7 @@ BeforeAll {
     }
 }
 
-Describe 'MP.CE.6015 Intune devices onboarded to Defender' {
+Describe 'MP.CE.6010 Intune devices onboarded to Defender' {
     BeforeEach {
         Mock Add-MtTestResultDetail { }
         Mock Invoke-MtGraphRequest {
@@ -36,18 +36,18 @@ Describe 'MP.CE.6015 Intune devices onboarded to Defender' {
         Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'All 2 active' }
     }
 
-    It 'fails and lists a device Defender does not see' {
+    It 'marks Investigate and lists a device Defender does not see' {
         Mock Invoke-MtGraphSecurityQuery { @(New-DefenderDevice -Name 'pc-01' -EntraId 'aaaa') }
 
         Test-CeDefenderOnboardedDevice | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match '1 of 2' -and $Result -match 'mac-01 \| macOS \| Not seen by Defender' }
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match '1 of 2' -and $Result -match 'mac-01 \| macOS \| Not seen by Defender' }
     }
 
-    It 'fails when Defender reports a device as not onboarded' {
+    It 'marks Investigate when Defender reports a device as not onboarded' {
         Mock Invoke-MtGraphSecurityQuery { @((New-DefenderDevice -Name 'pc-01' -EntraId 'aaaa' -Status 'Can be onboarded'), (New-DefenderDevice -Name 'mac-01' -EntraId 'bbbb')) }
 
         Test-CeDefenderOnboardedDevice | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'pc-01 \| Windows \| Can be onboarded' }
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match 'pc-01 \| Windows \| Can be onboarded' }
     }
 
     It 'asks to investigate an onboarded device matched by name only' {

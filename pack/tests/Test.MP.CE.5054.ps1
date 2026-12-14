@@ -1,32 +1,31 @@
-function Test-CeGlobalAdministratorCount {
+function Test-CeSharedMailboxSignIn {
     <#
     .SYNOPSIS
-    Checks that the tenant has between two and four Global Administrators.
+    Checks that nobody can sign in directly to a shared mailbox.
 
     .DESCRIPTION
-    Runs Maester's built-in test CIS.M365.1.1.3: two to four user accounts hold the Global Administrator role,
-    active or eligible, so the most powerful role is limited to the few people who need it. Cyber
-    Essentials sets no number; this is good practice that supports least privilege (A7.4).
+    Runs Maester's built-in test CIS.M365.1.2.2: the account behind every shared mailbox is disabled, so a
+    shared mailbox cannot become a shared login.
     #>
     [MaesterTest(
         Id                 = 'MP.CE.5054',
-        Title              = 'Between two and four accounts are Global Administrators',
+        Title              = 'Sign-in to shared mailboxes is blocked',
         Product            = 'microsoft-365',
-        RelatedProduct     = 'entra',
-        Feature            = 'administrative-accounts',
-        Area               = 'privileged-access',
-        ResourceType       = 'User',
-        Severity           = 'Low',
+        RelatedProduct     = 'exchange',
+        Feature            = 'teams-and-groups',
+        Area               = 'access-control',
+        ResourceType       = 'Mailbox',
+        Severity           = 'Medium',
         UserImpact         = 'Low',
-        ImplementationCost = 'Medium',
-        Mitre              = ('T1078.004', 'T1098.003'),
-        Control            = 'ncsc-cyber-essentials:A7.4',
-        Service            = 'Graph',
-        Tag                = ('CE', 'CE+')
+        ImplementationCost = 'Low',
+        Mitre              = ('T1078.004'),
+        Control            = 'ncsc-cyber-essentials:A7.2',
+        Service            = ('ExchangeOnline', 'Graph'),
+        Tag                = ('CE')
     )]
     [CmdletBinding()]
     [OutputType([bool])]
     param()
 
-    return Invoke-CeBuiltInCheck -TestId 'CIS.M365.1.1.3'
+    return Invoke-CeBuiltInCheck -TestId 'CIS.M365.1.2.2'
 }

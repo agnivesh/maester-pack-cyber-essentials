@@ -1,30 +1,31 @@
-function Test-CeEntraJoinGlobalAdministratorLocalAdmin {
+function Test-CePasswordExpiry {
     <#
     .SYNOPSIS
-    Checks that Global Administrators are not made local administrators of devices joined to Entra ID.
+    Checks that passwords do not expire.
 
     .DESCRIPTION
-    Runs Maester's built-in test MT.1090, which reads the device registration policy setting that adds the
-    Global Administrator role to the local Administrators group on Entra join.
+    Runs Maester's built-in test CISA.MS.AAD.6.1: every verified, managed domain has its password expiry set
+    to never.
     #>
     [MaesterTest(
         Id                 = 'MP.CE.5056',
-        Title              = 'Global Administrators are not made local administrators when a device joins Entra ID',
+        Title              = 'Passwords are not forced to expire',
         Product            = 'entra',
-        Feature            = 'devices',
-        Area               = 'privileged-access',
-        ResourceType       = 'Tenant',
+        RelatedProduct     = 'microsoft-365',
+        Feature            = 'password-protection',
+        Area               = 'authentication',
+        ResourceType       = 'Domain',
         Severity           = 'Medium',
         UserImpact         = 'Low',
         ImplementationCost = 'Low',
-        Mitre              = ('T1078.004'),
-        Control            = 'ncsc-cyber-essentials:A7.4',
+        Mitre              = ('None'),
+        Control            = 'ncsc-cyber-essentials:A7.12',
         Service            = 'Graph',
-        Tag                = ('CE', 'CE+')
+        Tag                = ('CE')
     )]
     [CmdletBinding()]
     [OutputType([bool])]
     param()
 
-    return Invoke-CeBuiltInCheck -TestId 'MT.1090'
+    return Invoke-CeBuiltInCheck -TestId 'CISA.MS.AAD.6.1'
 }

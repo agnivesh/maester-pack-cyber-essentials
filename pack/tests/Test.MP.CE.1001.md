@@ -6,8 +6,10 @@ enforce settings on devices that check in regularly. A device that has not synch
 receive new policies and its last reported state may be out of date, meaning it is either no longer in use
 or no longer under management.
 
-**Fails when:** any Intune-managed device has not checked in within the last 30 days (`StaleDays`). The
-result also breaks down managed devices by operating system and version to help with your scope answer.
+**Investigate when:** any Intune-managed device has not checked in within the last 30 days (`StaleDays`).
+Cyber Essentials has no fixed check-in window, so stale devices are listed for review rather than reported
+as a failure. The result also breaks down managed devices by operating system and version to help with your
+scope answer.
 
 This check only sees devices enrolled in Intune. Personal or unmanaged devices that access organisational
 data will not appear here; use MP.CE.1003 to block them, and check your own asset records to account for

@@ -1,29 +1,41 @@
-**Cyber Essentials:** A7.6 · **Cyber Essentials Plus:** sub-test 5.1
+**Cyber Essentials:** A7.9
 
-Dedicated administrator accounts should be used solely for administration. In Microsoft 365, that means
-creating separate cloud-only accounts in Entra ID rather than synchronising them from on-premises Active
-Directory, so a compromise of the local network does not expose the cloud tenant.
+Administrative access must be reviewed regularly and removed when no longer needed under Cyber
+Essentials. An unused administrator account represents unnecessary privilege and an attractive target.
+Privileged Identity Management raises an alert for such accounts.
 
-**Fails when:** a member of any role whose name contains "Administrator", or of Global Reader, is
-synchronised from on-premises Active Directory.
+**Fails when:** the Privileged Identity Management alert for privileged role holders who have not signed
+in recently is active and lists at least one account.
 
-This check runs Maester's built-in test [CIS.M365.1.1.1](https://maester.dev/docs/tests/CIS.M365.1.1.1).
+**Investigate when:** the alert is not active. This check never passes on its own.
+
+This check runs Maester's built-in test [MT.1029](https://maester.dev/docs/tests/MT.1029). It needs
+Microsoft Entra ID P2 and is skipped without it. It does not check:
+
+- that the alert is enabled: a turned-off alert is never active, so the built-in test passes;
+- who should hold administrator access: an account that signs in often but no longer needs its role is
+  not flagged.
+
+Confirm the alert is enabled, and keep a record of the latest review of administrator role holders.
 
 #### Remediation action
 
-1. For each account listed, create a cloud-only account in the
-   [Microsoft Entra admin center](https://entra.microsoft.com/#view/Microsoft_AAD_UsersAndTenants/UserManagementMenuBlade/~/AllUsers)
-   under **Identity** > **Users** > **New user**, using the tenant's `onmicrosoft.com` domain or a cloud-only domain.
-2. Assign the role to the new account and remove it from the synchronised account under
-   **Identity** > **Roles & admins**.
+1. In [Privileged Identity Management](https://entra.microsoft.com/#view/Microsoft_Azure_PIMCommon/CommonMenuBlade/~/quickStart),
+   open **Microsoft Entra roles** > **Alerts** > **Settings**, and make sure **Potential stale accounts in a
+   privileged role** is enabled. Then open the alert from **Alerts**.
+2. Remove the role from each account that no longer needs it, or disable the account.
+3. Set up a recurring access review of privileged roles under **Identity Governance** > **Access reviews**.
 
 #### Evidence for the assessor
 
-- A user export of the administrator accounts showing **On-premises sync enabled** as No.
+- The PIM alert settings showing **Potential stale accounts in a privileged role** enabled, and the alerts
+  page with no such alert.
+- The decisions of the latest access review of administrator roles, with its date.
 
 #### Related links
 
-- [Protecting Microsoft 365 from on-premises attacks](https://learn.microsoft.com/entra/architecture/protect-m365-from-on-premises-attacks)
+- [Configure security alerts for Microsoft Entra roles in PIM](https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-how-to-configure-security-alerts)
+- [Access reviews of Microsoft Entra roles](https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-create-roles-and-resource-roles-review)
 - [Cyber Essentials requirements v3.3](https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf)
 
 <!--- Results --->

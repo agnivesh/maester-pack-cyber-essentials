@@ -1,12 +1,12 @@
 {
   "$schema": "https://maester.dev/schemas/maester-pack-guide-1.0.json",
-  "Summary": "Checks the Microsoft 365 controls behind UK Cyber Essentials v3.3 and Cyber Essentials Plus v3.2, mapped to the NCSC assessment questions and CE+ sub-tests. Shows readiness only; your assessor decides the final result.",
+  "Summary": "Checks the Microsoft 365 controls behind UK Cyber Essentials v3.3 and Cyber Essentials Plus v3.2, mapped to the NCSC assessment questions and CE+ sub-tests. Shows readiness only; Failed marks likely CE/CE+ gaps and Investigate marks controls where alternative tools or manual evidence may satisfy the requirement.",
   "Prerequisites": [
     {
       "Text": "Maester 3.0 or later."
     },
     {
-      "Text": "A read-only account or app registration: Global Reader covers the Microsoft Graph, Exchange Online, and SharePoint Online reads."
+      "Text": "A read-only account or app registration: Global Reader covers the Microsoft Graph and Exchange Online reads."
     },
     {
       "Text": "Microsoft 365 Business Premium, E3, or E5 for the Intune, Defender, and Conditional Access checks. Any check the tenant is not licensed for is skipped."
@@ -17,10 +17,6 @@
       {
         "Text": "Connect Microsoft Graph and Exchange Online",
         "Command": "Connect-Maester -Service Graph, ExchangeOnline"
-      },
-      {
-        "Text": "Optional, for MP.CE.6014 only: add SharePoint Online with a PnP app registration",
-        "Command": "Connect-Maester -Service Graph, ExchangeOnline, SharePointOnline -SharePointClientId '<Client ID>'"
       }
     ]
   },

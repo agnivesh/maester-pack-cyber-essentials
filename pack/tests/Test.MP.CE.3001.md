@@ -1,30 +1,41 @@
-**Cyber Essentials:** A5.1
+**Cyber Essentials:** A5.2
 
-Unnecessary software and services must be removed or disabled, and cloud services configured securely.
-In Microsoft 365, any application a user consents to can access organisational data without
-administrator oversight. Blocking user consent ensures an administrator approves new applications
-before they gain access.
+Under Cyber Essentials, unneeded user accounts must be removed or disabled. Microsoft 365 cannot tell
+directly whether an account is still required, but an enabled account with no sign-in activity for
+months usually points to a leaver, a test account, or an abandoned shared login. Each one is a
+credential an attacker can target without anyone noticing.
 
-**Fails when:** users can consent to applications that access organisational data on their behalf.
+**Investigate when:** an enabled member account created more than 90 days ago has no successful sign-in in
+the last 90 days. Cyber Essentials has no fixed inactivity threshold, so accounts are listed for human
+review rather than reported as a failure.
 
-This check runs Maester's built-in test [CIS.M365.5.1.5.1](https://maester.dev/docs/tests/CIS.M365.5.1.5.1).
+The check reads the last successful sign-in, interactive or not, recorded by Microsoft Entra
+(`lastSuccessfulSignInDateTime`). It does not use the last sign-in attempt, because failed attempts, such
+as a password spray, would make an unused account look active. Successful sign-ins have been recorded since
+December 2023. Guests are not checked here; review guest accounts separately for A5.2. Emergency-access accounts named
+in the Maester `EmergencyAccessAccounts` setting are excluded. Reading sign-in activity requires
+Microsoft Entra ID P1; without it, the check is skipped.
 
 #### Remediation action
 
-1. In the [Microsoft Entra admin center](https://entra.microsoft.com), open **Entra ID** > **Enterprise apps** >
-   **Consent and permissions** > **User consent settings**.
-2. Under **User consent for applications**, select **Do not allow user consent**, and save.
-3. Turn on the admin consent workflow (MP.CE.3002) so users can still ask for the applications they need.
-4. Review **Enterprise apps** > **All applications** and remove unused applications.
+1. In the [Microsoft Entra admin center](https://entra.microsoft.com), open **Entra ID** > **Users** >
+   **All users**, add the **Last successful sign-in** column, and filter on the accounts listed below.
+2. Disable each account that is no longer needed (**Edit properties** > **Settings** > uncheck
+   **Account enabled**), and delete it once its data has been handed over.
+3. For an account that must stay, such as a service account, record why. Note that
+   only real emergency-access accounts belong in the `EmergencyAccessAccounts` setting.
+4. With Entra ID Governance, schedule an access review of inactive users so future inactive accounts
+   are caught.
 
 #### Evidence for the assessor
 
-- A screenshot of the user consent settings.
-- An export of the enterprise application list, with the applications you removed.
+- An export of all users with their last successful sign-in date.
+- The leaver process, and a record of the accounts disabled after this check.
 
 #### Related links
 
-- [Configure how users consent to applications](https://learn.microsoft.com/entra/identity/enterprise-apps/configure-user-consent)
+- [Manage inactive user accounts](https://learn.microsoft.com/entra/identity/monitoring-health/howto-manage-inactive-user-accounts)
+- [signInActivity resource type](https://learn.microsoft.com/graph/api/resources/signinactivity)
 - [Cyber Essentials requirements v3.3](https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf)
 
 <!--- Results --->

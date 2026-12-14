@@ -28,5 +28,6 @@ function Test-CeUnassignedDeviceCompliance {
     [OutputType([bool])]
     param()
 
-    return Invoke-CeBuiltInCheck -TestId 'MT.1054'
+    $failReason = 'Cyber Essentials does not mandate this Intune setting directly, but if you rely on Conditional Access device compliance to control scope, confirm that every managed device is targeted by a compliance policy.'
+    return Invoke-CeBuiltInCheck -TestId 'MT.1054' -FailedMeansInvestigate $failReason
 }

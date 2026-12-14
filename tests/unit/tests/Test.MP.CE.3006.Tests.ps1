@@ -6,24 +6,53 @@ BeforeAll {
     Get-ChildItem (Join-Path $pack 'helpers') -Filter '*.ps1' | ForEach-Object { . $_.FullName }
     . (Join-Path $pack 'tests/Test.MP.CE.3006.ps1')
 
-    function New-WindowsPolicy {
-        param(
-            [string] $Name = 'Windows baseline',
-            [bool] $Required = $true,
-            $Length = 6,
-            $Lock = 15,
-            [string[]] $Targets = @('#microsoft.graph.allDevicesAssignmentTarget'),
-            [string] $Type = '#microsoft.graph.windows10CompliancePolicy'
-        )
-        [pscustomobject]@{
-            '@odata.type'                         = $Type
-            id                                    = [guid]::NewGuid().ToString()
-            displayName                           = $Name
-            passwordRequired                      = $Required
-            passwordMinimumLength                 = $Length
-            passwordMinutesOfInactivityBeforeLock = $Lock
-            assignments                           = @($Targets | ForEach-Object { [pscustomobject]@{ target = [pscustomobject]@{ '@odata.type' = $_; groupId = '11111111-1111-1111-1111-111111111111' } } })
+    $script:prefix = 'device_vendor_msft_policy_config_autoplay_'
+
+    # An ADMX-backed choice, Enabled (_1), with its option as a child choice, as the settings catalog returns it.
+    function New-AdmxSetting {
+        param([string] $Name, [string] $ChildName, [string] $ChildOption, [string] $Prefix = $script:prefix, [string] $State = '1')
+        $child = [pscustomobject]@{
+            '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
+            settingDefinitionId = "$Prefix$($Name)_$ChildName"
+            choiceSettingValue  = [pscustomobject]@{ value = "$Prefix$($Name)_$($ChildName)_$ChildOption"; children = @() }
         }
+        [pscustomobject]@{
+            '@odata.type'       = '#microsoft.graph.deviceManagementConfigurationChoiceSettingInstance'
+            settingDefinitionId = "$Prefix$Name"
+            choiceSettingValue  = [pscustomobject]@{ value = "$Prefix$($Name)_$State"; children = if ($State -eq '1') { @($child) } else { @() } }
+        }
+    }
+
+    function New-AutoPlaySetting {
+        param([string] $Drives = '255', [string] $Prefix = $script:prefix, [string] $State = '1')
+        New-AdmxSetting -Name 'turnoffautoplay' -ChildName 'autorun_box' -ChildOption $Drives -Prefix $Prefix -State $State
+    }
+
+    function New-AutoRunSetting {
+        param([string] $Behaviour = '1')
+        New-AdmxSetting -Name 'setdefaultautorunbehavior' -ChildName 'noautorun_dropdown' -ChildOption $Behaviour
+    }
+
+    function New-CatalogPolicy {
+        param([string] $Name, [object[]] $Instances, [string[]] $Targets = @('#microsoft.graph.allDevicesAssignmentTarget'))
+        [pscustomobject]@{
+            Id          = [guid]::NewGuid().ToString()
+            Name        = $Name
+            Instances   = $Instances
+            Assignments = @($Targets | ForEach-Object { [pscustomobject]@{ target = [pscustomobject]@{ '@odata.type' = $_; groupId = '11111111-1111-1111-1111-111111111111' } } })
+        }
+    }
+
+    function Set-GraphPolicy {
+        param([object[]] $Catalog = @())
+        $script:catalog = $Catalog
+        Mock Invoke-MtGraphRequest {
+            $script:catalog | ForEach-Object { [pscustomobject]@{ id = $_.Id; name = $_.Name; assignments = $_.Assignments } }
+        } -ParameterFilter { $RelativeUri -eq 'deviceManagement/configurationPolicies' }
+        Mock Invoke-MtGraphRequest {
+            $policyId = [regex]::Match($RelativeUri, 'configurationPolicies/([^/]+)/settings').Groups[1].Value
+            $script:catalog | Where-Object Id -EQ $policyId | ForEach-Object { $_.Instances | ForEach-Object { [pscustomobject]@{ settingInstance = $_ } } }
+        } -ParameterFilter { $RelativeUri -like 'deviceManagement/configurationPolicies/*/settings' }
     }
 
     function New-GraphError {
@@ -34,7 +63,7 @@ BeforeAll {
     }
 }
 
-Describe 'MP.CE.3006 Windows compliance password' {
+Describe 'MP.CE.3006 Windows AutoPlay and AutoRun' {
     BeforeEach {
         Mock Add-MtTestResultDetail { }
         $script:ManagedDevices = @([pscustomobject]@{ id = 'd1'; deviceName = 'PC-1'; operatingSystem = 'Windows' })
@@ -42,110 +71,89 @@ Describe 'MP.CE.3006 Windows compliance password' {
         Mock Invoke-MtGraphRequest { [pscustomobject]@{ id = '11111111-1111-1111-1111-111111111111'; displayName = 'Pilot' } } -ParameterFilter { $RelativeUri -eq 'groups' }
     }
 
-    It 'passes when a policy for all <Case> requires six characters and locks within 15 minutes' -ForEach @(
-        @{ Case = 'devices'; Target = '#microsoft.graph.allDevicesAssignmentTarget' }
-        @{ Case = 'users'; Target = '#microsoft.graph.allLicensedUsersAssignmentTarget' }
-    ) {
-        Mock Invoke-MtGraphRequest { New-WindowsPolicy -Targets $Target } -ParameterFilter { $RelativeUri -eq 'deviceManagement/deviceCompliancePolicies' }
+    It 'is Investigate, naming the groups, when the policy that meets it is assigned only to groups' {
+        Set-GraphPolicy -Catalog @(New-CatalogPolicy -Name 'Baseline' -Instances @((New-AutoPlaySetting), (New-AutoRunSetting)) -Targets @('#microsoft.graph.groupAssignmentTarget'))
 
-        Test-CeWindowsCompliancePassword | Should -BeTrue
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'Well done' -and $Result -match 'Windows baseline' }
+        Test-CeWindowsAutoPlayOff | Should -BeFalse
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter {
+            $Investigate -and $Result -match 'assigned only to groups' -and $Result -match '\| Baseline \| Off on all drives \| Commands not run \| Pilot \| Yes \|'
+        }
+    }
+
+    It 'passes on a policy for all users and names its excluded group' {
+        Set-GraphPolicy -Catalog @(New-CatalogPolicy -Name 'Baseline' -Instances @((New-AutoPlaySetting), (New-AutoRunSetting)) -Targets @('#microsoft.graph.allLicensedUsersAssignmentTarget', '#microsoft.graph.exclusionGroupAssignmentTarget'))
+
+        Test-CeWindowsAutoPlayOff | Should -BeTrue
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'All users, excluding Pilot' }
+    }
+
+    It 'passes when an assigned policy turns off AutoPlay on all drives and stops AutoRun' {
+        Set-GraphPolicy -Catalog @(New-CatalogPolicy -Name 'Baseline' -Instances @((New-AutoPlaySetting), (New-AutoRunSetting)))
+
+        Test-CeWindowsAutoPlayOff | Should -BeTrue
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'Well done' -and $Result -match 'Baseline' -and $Result -match 'Off on all drives' }
         Should -Invoke Invoke-MtGraphRequest -Times 1 -ParameterFilter {
-            $RelativeUri -eq 'deviceManagement/deviceCompliancePolicies' -and $ApiVersion -eq 'beta' -and $QueryParameters.expand -eq 'assignments'
+            $RelativeUri -eq 'deviceManagement/configurationPolicies' -and $ApiVersion -eq 'beta' -and
+            $Filter -eq "platforms has 'windows10'" -and $QueryParameters['$expand'] -eq 'assignments'
         }
     }
 
     It 'fails when <Case>' -ForEach @(
-        @{ Case = 'no password is required'; Policy = @{ Required = $false } }
-        @{ Case = 'the minimum length is five'; Policy = @{ Length = 5 } }
-        @{ Case = 'the minimum length is not set'; Policy = @{ Length = $null } }
-        @{ Case = 'the inactivity lock is not set'; Policy = @{ Lock = $null } }
-        @{ Case = 'the inactivity lock is zero'; Policy = @{ Lock = 0 } }
-        @{ Case = 'the inactivity lock is 30 minutes'; Policy = @{ Lock = 30 } }
+        @{ Case = 'AutoPlay is off only on CD-ROM and removable drives'; AutoPlay = @{ Drives = '181' }; AutoRun = @{} }
+        @{ Case = 'Turn off Autoplay is disabled'; AutoPlay = @{ State = '0' }; AutoRun = @{} }
+        @{ Case = 'AutoRun commands still run'; AutoPlay = @{}; AutoRun = @{ Behaviour = '2' } }
+        @{ Case = 'AutoPlay is turned off only at user scope'; AutoPlay = @{ Prefix = 'user_vendor_msft_policy_config_autoplay_' }; AutoRun = @{} }
     ) {
-        Mock Invoke-MtGraphRequest { New-WindowsPolicy @Policy }
+        Set-GraphPolicy -Catalog @(New-CatalogPolicy -Name 'Partial' -Instances @((New-AutoPlaySetting @AutoPlay), (New-AutoRunSetting @AutoRun)))
 
-        Test-CeWindowsCompliancePassword | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'None of the 1 Windows compliance policies' -and -not $Investigate }
+        Test-CeWindowsAutoPlayOff | Should -BeFalse
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'No assigned Windows policy' -and -not $Investigate }
     }
 
-    It 'is Investigate, naming the groups, when the policy that meets it is assigned only to groups' {
-        Mock Invoke-MtGraphRequest {
-            New-WindowsPolicy -Name 'Pilot policy' -Targets @('#microsoft.graph.groupAssignmentTarget')
-            New-WindowsPolicy -Name 'Weak for everyone' -Length 4
-        } -ParameterFilter { $RelativeUri -eq 'deviceManagement/deviceCompliancePolicies' }
+    It 'requires both settings in the same policy' {
+        Set-GraphPolicy -Catalog @(
+            New-CatalogPolicy -Name 'AutoPlay' -Instances @(New-AutoPlaySetting)
+            New-CatalogPolicy -Name 'AutoRun' -Instances @(New-AutoRunSetting)
+        )
 
-        Test-CeWindowsCompliancePassword | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter {
-            $Investigate -and $Result -match 'assigned only to groups' -and $Result -match '\| Pilot policy \| Yes \| 6 \| 15 min \| Pilot \| Yes \|'
-        }
-    }
-
-    It 'passes and names the excluded group when the policy reaches all devices with an exclusion' {
-        Mock Invoke-MtGraphRequest {
-            New-WindowsPolicy -Targets @('#microsoft.graph.allDevicesAssignmentTarget', '#microsoft.graph.exclusionGroupAssignmentTarget')
-        } -ParameterFilter { $RelativeUri -eq 'deviceManagement/deviceCompliancePolicies' }
-
-        Test-CeWindowsCompliancePassword | Should -BeTrue
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'All devices, excluding Pilot' }
+        Test-CeWindowsAutoPlayOff | Should -BeFalse
     }
 
     It 'does not count a policy that is unassigned or only excludes a group' {
-        Mock Invoke-MtGraphRequest {
-            New-WindowsPolicy -Name 'Unassigned' -Targets @()
-            New-WindowsPolicy -Name 'Excluded' -Targets @('#microsoft.graph.exclusionGroupAssignmentTarget')
-        }
+        Set-GraphPolicy -Catalog @(
+            New-CatalogPolicy -Name 'Unassigned' -Instances @((New-AutoPlaySetting), (New-AutoRunSetting)) -Targets @()
+            New-CatalogPolicy -Name 'Excluded' -Instances @((New-AutoPlaySetting), (New-AutoRunSetting)) -Targets @('#microsoft.graph.exclusionGroupAssignmentTarget')
+        )
 
-        Test-CeWindowsCompliancePassword | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'not assigned' }
+        Test-CeWindowsAutoPlayOff | Should -BeFalse
     }
 
-    It 'requires the three settings on the same policy' {
-        Mock Invoke-MtGraphRequest {
-            New-WindowsPolicy -Name 'Length only' -Lock $null
-            New-WindowsPolicy -Name 'Lock only' -Length 4
-        }
+    It 'fails when Windows policies exist but none configures AutoPlay' {
+        $other = [pscustomobject]@{ settingDefinitionId = 'device_vendor_msft_policy_config_other'; simpleSettingValue = [pscustomobject]@{ value = 1 } }
+        Set-GraphPolicy -Catalog @(New-CatalogPolicy -Name 'Other' -Instances @($other))
 
-        Test-CeWindowsCompliancePassword | Should -BeFalse
+        Test-CeWindowsAutoPlayOff | Should -BeFalse
+        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Result -match 'None of the 1 Windows configuration policies' }
     }
 
-    It 'ignores compliance policies for other platforms' {
-        Mock Invoke-MtGraphRequest { New-WindowsPolicy -Type '#microsoft.graph.iosCompliancePolicy' }
+    It 'marks the result Investigate, never passed, when there is no Windows policy' {
+        Set-GraphPolicy
 
-        Test-CeWindowsCompliancePassword | Should -BeFalse
-        Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate -and $Result -match 'No Windows compliance policy' }
-    }
-
-    It 'marks the result Investigate, never passed, when there is no compliance policy' {
-        Mock Invoke-MtGraphRequest { @() }
-
-        Test-CeWindowsCompliancePassword | Should -BeFalse
+        Test-CeWindowsAutoPlayOff | Should -BeFalse
         Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $Investigate }
-    }
-
-    It 'uses MinimumPasswordLength and MaximumInactivityMinutes' {
-        Mock Invoke-MtGraphRequest { New-WindowsPolicy -Length 8 -Lock 5 }
-
-        Test-CeWindowsCompliancePassword -MinimumPasswordLength 8 -MaximumInactivityMinutes 5 | Should -BeTrue
-        Test-CeWindowsCompliancePassword -MinimumPasswordLength 10 | Should -BeFalse
-        Test-CeWindowsCompliancePassword -MaximumInactivityMinutes 1 | Should -BeFalse
-    }
-
-    It 'rejects a minimum length below six' {
-        { Test-CeWindowsCompliancePassword -MinimumPasswordLength 4 } | Should -Throw
     }
 
     It 'skips as NotAuthorized when Intune answers 403' {
         Mock Invoke-MtGraphRequest { New-GraphError -StatusCode 403 }
 
-        Test-CeWindowsCompliancePassword | Should -BeNullOrEmpty
+        Test-CeWindowsAutoPlayOff | Should -BeNullOrEmpty
         Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $SkippedBecause -eq 'NotAuthorized' }
     }
 
     It 'lets any other Graph error end the test as an error' {
         Mock Invoke-MtGraphRequest { New-GraphError -StatusCode 500 }
 
-        { Test-CeWindowsCompliancePassword } | Should -Throw '*500*'
+        { Test-CeWindowsAutoPlayOff } | Should -Throw '*500*'
     }
 
     It 'skips, and does not read the policies, when Intune manages no Windows device: <Case>' -ForEach @(
@@ -153,16 +161,16 @@ Describe 'MP.CE.3006 Windows compliance password' {
         @{ Case = 'no devices'; OperatingSystem = @() }
     ) {
         $script:ManagedDevices = @($OperatingSystem | ForEach-Object { [pscustomobject]@{ id = [guid]::NewGuid().Guid; deviceName = $_; operatingSystem = $_ } })
-        Mock Invoke-MtGraphRequest { throw 'policies must not be read' } -ParameterFilter { $RelativeUri -like 'deviceManagement/deviceCompliancePolicies*' }
+        Mock Invoke-MtGraphRequest { throw 'policies must not be read' } -ParameterFilter { $RelativeUri -like 'deviceManagement/configurationPolicies*' }
 
-        Test-CeWindowsCompliancePassword | Should -BeNullOrEmpty
+        Test-CeWindowsAutoPlayOff | Should -BeNullOrEmpty
         Should -Invoke Add-MtTestResultDetail -Times 1 -ParameterFilter { $SkippedBecause -eq 'Custom' -and $SkippedCustomReason -match 'no Windows device' }
-        Should -Invoke Invoke-MtGraphRequest -Times 0 -ParameterFilter { $RelativeUri -like 'deviceManagement/deviceCompliancePolicies*' }
+        Should -Invoke Invoke-MtGraphRequest -Times 0 -ParameterFilter { $RelativeUri -like 'deviceManagement/configurationPolicies*' }
     }
 
     It 'lets a failed Intune device read end the test as an error' {
         Mock Invoke-MtGraphRequest { throw 'Forbidden' } -ParameterFilter { $RelativeUri -eq 'deviceManagement/managedDevices' }
 
-        { Test-CeWindowsCompliancePassword } | Should -Throw '*Forbidden*'
+        { Test-CeWindowsAutoPlayOff } | Should -Throw '*Forbidden*'
     }
 }

@@ -67,9 +67,9 @@ function Test-CeManagedDeviceCheckIn {
         "| $(Get-MtSafeMarkdown -Text ([string]$device.deviceName)) | $(Get-MtSafeMarkdown -Text ([string]$device.operatingSystem)) | $(Get-MtSafeMarkdown -Text ([string]$device.userPrincipalName)) | $lastSync |"
     }
     $more = if ($stale.Count -gt $MaximumRowsShown) { "`n`nShowing $MaximumRowsShown of $($stale.Count) devices." } else { '' }
-    $result = "$($stale.Count) of $($devices.Count) Intune-managed devices have not checked in within the last $StaleDays days.`n`n" +
+    $result = "$($stale.Count) of $($devices.Count) Intune-managed devices have not checked in within the last $StaleDays days. Cyber Essentials has no fixed check-in window, so confirm whether these devices are still in scope, decommissioned, or away from the network.`n`n" +
         "| Device | Operating system | User | Last check-in |`n| --- | --- | --- | --- |`n" + ($staleRows -join "`n") + $more +
         "`n`n**Devices by operating system and version**`n`n$inventory"
-    Add-MtTestResultDetail -Result $result
+    Add-MtTestResultDetail -Investigate -Result $result
     return $false
 }

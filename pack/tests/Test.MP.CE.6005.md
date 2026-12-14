@@ -1,44 +1,37 @@
-**Cyber Essentials:** A8.3 · **Cyber Essentials Plus:** sub-test 3.1.2
+**Cyber Essentials:** A8.4 · **Cyber Essentials Plus:** sub-test 3.2
 
-Cyber Essentials requires malware protection to block connections to malicious websites. Defender
-network protection prevents any application, not just web browsers, from reaching domains Microsoft
-classifies as malicious. During Cyber Essentials Plus, the assessor attempts to download test malware
-in a browser. Only Block mode stops the connection; Audit mode only logs it.
+Where application allow listing is used, Cyber Essentials requires that users cannot install or run
+unsigned applications. On macOS, Gatekeeper enforces this control: when restricted to the App Store
+and identified developers, it blocks applications that are not signed and notarised by a known
+developer.
 
-**Fails when:** no assigned Intune Windows policy sets network protection to block mode, or an assigned
-policy sets it to audit mode or off, which conflicts with block mode on devices that receive both.
+**Investigate when:** no assigned Intune macOS compliance policy or settings catalog policy restricts
+Gatekeeper to the App Store, or to the App Store and identified developers. If endpoint anti-malware
+protects your macOS devices to meet A8.1 instead of allow listing, record that as evidence.
 
-**Investigate when:** the policies that set Block are assigned only to groups, not to **All devices** or
-**All users**. The result names the groups (and any excluded groups) so you can confirm they cover every
-Windows device.
+This check runs Maester's built-in test [MT.1215](https://maester.dev/docs/tests/MT.1215). It passes when
+at least one assigned policy restricts app sources; check that the policy reaches every Mac in scope.
 
-This check reads every assigned Intune Windows configuration policy: endpoint security antivirus,
-settings catalog and security baseline policies. It replaces Maester's built-in test
-[MT.1165](https://maester.dev/docs/tests/MT.1165), which also passes on audit mode. Unlike that test, it
-ignores the `DefenderEndpointPolicyFiltering` and `DefenderEndpointComplianceLogic` settings and always
-reads assigned policies only. It skips if there are no Windows devices managed by Intune. macOS
-devices are not checked.
+The check is skipped if there are no macOS devices managed by Intune, as no Gatekeeper policy is
+needed. Record how Gatekeeper is set on Macs outside Intune.
 
 #### Remediation action
 
-1. In the [Intune admin center](https://intune.microsoft.com/#view/Microsoft_Intune_Workflows/SecurityManagementMenu/~/antivirus),
-   open **Endpoint security** > **Antivirus**.
-2. In the **Windows** > **Microsoft Defender Antivirus** policy, set **Enable Network Protection** to
-   **Enabled (block mode)**.
-3. Remove or change any other assigned policy that sets it to audit mode or off, and assign the policy to
-   **All devices**, or confirm the groups you assign it to cover every Windows device in scope.
-4. Optionally, in the [Defender portal](https://security.microsoft.com/securitysettings/endpoints/integration)
-   turn on **Web content filtering** under **Settings** > **Endpoints** > **Advanced features**.
+1. In the [Intune admin center](https://intune.microsoft.com/#view/Microsoft_Intune_DeviceSettings/DevicesMacOsMenu/~/compliance),
+   open **Devices** > **macOS** > **Compliance policies**.
+2. Under **System Security**, set **Allow apps downloaded from these locations** to **Mac App Store and
+   identified developers** or stricter. To enforce it, not only report it, add the **System Policy Control**
+   payload in a settings catalog policy.
+3. Assign the policy to every macOS device group in scope.
 
 #### Evidence for the assessor
 
-- An export of the Defender Antivirus policy settings and assignments.
-- A screenshot of a blocked visit to Microsoft's network protection test site from a managed device.
+- An export of the macOS compliance or configuration policy and its assignments.
+- The compliance report showing Macs compliant with the Gatekeeper setting.
 
 #### Related links
 
-- [Turn on network protection](https://learn.microsoft.com/defender-endpoint/enable-network-protection)
-- [Policy CSP - Defender EnableNetworkProtection](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-defender#enablenetworkprotection)
+- [macOS compliance settings in Intune](https://learn.microsoft.com/intune/device-security/compliance/ref-macos-settings)
 - [Cyber Essentials requirements v3.3](https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf)
 
 <!--- Results --->

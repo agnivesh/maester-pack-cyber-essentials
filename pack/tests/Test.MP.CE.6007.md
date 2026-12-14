@@ -1,39 +1,36 @@
-**Cyber Essentials:** A8.4, A8.5 · **Cyber Essentials Plus:** sub-test 3.2
+**Cyber Essentials:** A8.2 · **Cyber Essentials Plus:** sub-tests 3.1, 3.1.1, 3.1.3
 
-Cyber Essentials accepts application allow listing as a way to protect devices from malware: only
-approved, signed applications may run, and users cannot install unsigned ones. These questions apply
-when you use allow listing. If anti-malware already protects your devices (MP.CE.6001), you can accept a
-failure here and answer the allow-listing questions accordingly. During Cyber Essentials Plus, the
-assessor attempts to run an unsigned test program on devices that rely on allow listing.
+To prevent malware from running as required by Cyber Essentials, Safe Attachments opens email
+attachments in a sandbox before delivery and blocks any that behave maliciously, including new
+threats not yet covered by signatures. During Cyber Essentials Plus, the assessor emails test malware
+and fails the device if it is delivered.
 
-**Fails when:** no Intune App Control for Business policy is in enforce mode with built-in controls or an
-uploaded policy.
+**Investigate when:** the Safe Attachments policy that applies first (Strict preset, Standard preset, the
+highest-priority custom policy, or Built-in protection) is off, does not block, does not use admin-only
+quarantine, or does not cover every recipient. Safe Attachments is one way to prepare for CE+ sub-test
+3.1.1, not a mandatory Cyber Essentials requirement if a third-party secure email gateway or endpoint
+anti-malware blocks malicious attachments.
 
-This check runs Maester's built-in test [MT.1179](https://maester.dev/docs/tests/MT.1179). That test does
-not read assignments: confirm the enforcing policy is assigned to every Windows device that relies on
-allow listing. Your list of approved applications is a process you keep outside the tenant.
-
-The check is skipped if there are no Windows devices managed by Intune, as no App Control for
-Business policy is needed. Record how Windows devices outside Intune allow only approved
-applications, or how anti-malware protects them.
+This check runs Maester's built-in test [CIS.M365.2.1.4](https://maester.dev/docs/tests/CIS.M365.2.1.4).
+It needs Microsoft Defender for Office 365 Plan 1, part of Microsoft 365 Business Premium and E5.
 
 #### Remediation action
 
-1. In the [Intune admin center](https://intune.microsoft.com/#view/Microsoft_Intune_Workflows/SecurityManagementMenu/~/applicationControl),
-   open **Endpoint security** > **App Control for Business**.
-2. Create a policy with built-in controls (trust Windows components, apps from the managed installer and,
-   if you choose, apps with good reputation), or upload your own policy.
-3. Run it in audit mode to find apps it would block, then turn audit mode off and assign it to the device
-   groups in scope.
+1. In the [Microsoft Defender portal](https://security.microsoft.com/presetSecurityPolicies), open
+   **Email & collaboration** > **Policies & rules** > **Threat policies** > **Preset security policies**.
+2. Turn on the **Standard** or **Strict** preset and apply it to all recipients, or edit your custom
+   [Safe Attachments policy](https://security.microsoft.com/safeattachmentv2): **Block**, quarantine policy
+   **AdminOnlyAccessPolicy**, and all accepted domains as recipients.
 
 #### Evidence for the assessor
 
-- An export of the App Control policy, its mode and assignments.
-- Your approved application list, and blocked-app events from the Defender portal or the device event log.
+- An export of the Safe Attachments policies and rules.
+- The Defender **Threat protection status** report showing attachments blocked.
 
 #### Related links
 
-- [Manage App Control for Business with Intune](https://learn.microsoft.com/intune/device-configuration/endpoint-security/app-control-policy)
+- [Safe Attachments in Defender for Office 365](https://learn.microsoft.com/defender-office-365/safe-attachments-about)
+- [Preset security policies](https://learn.microsoft.com/defender-office-365/preset-security-policies)
 - [Cyber Essentials requirements v3.3](https://www.ncsc.gov.uk/files/cyber-essentials-requirements-for-it-infrastructure-v3-3.pdf)
 
 <!--- Results --->
