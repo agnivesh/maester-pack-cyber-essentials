@@ -1,6 +1,6 @@
 {
   "$schema": "https://maester.dev/schemas/maester-pack-guide-1.0.json",
-  "Summary": "Checks the Microsoft 365 controls behind UK Cyber Essentials v3.3 and Cyber Essentials Plus v3.2, mapped to the NCSC assessment questions and CE+ sub-tests. Shows readiness only; Failed marks likely CE/CE+ gaps and Investigate marks controls where alternative tools or manual evidence may satisfy the requirement.",
+  "Summary": "Checks Microsoft 365 controls for UK Cyber Essentials (v3.3) and CE+ (v3.2), mapped to NCSC assessment questions and CE+ sub-tests. Shows readiness only and never certifies compliance. Free community pack, MIT licence, not endorsed by the NCSC or IASME.",
   "Prerequisites": [
     {
       "Text": "Maester 3.0 or later."

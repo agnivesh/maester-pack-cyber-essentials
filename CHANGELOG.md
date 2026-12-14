@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Shortened `Summary` in `pack/maester-pack.guide.json` to fit within Maester's 300-character display limit without truncation.
+
 ## 0.2.0
 
 Tightened the pack to match UK Cyber Essentials v3.3 and Cyber Essentials Plus v3.2 requirements (#3), reducing the pack from 60 to 44 checks.
